@@ -1,50 +1,126 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: template -> 1.0.0
+- Modified principles:
+  - [PRINCIPLE_1_NAME] -> I. Мінімальна складність
+  - [PRINCIPLE_2_NAME] -> II. Єдина відповідальність класів
+  - [PRINCIPLE_3_NAME] -> III. Консольні імітації замість зовнішніх дій
+  - [PRINCIPLE_4_NAME] -> IV. Лише командний рядок для збірки та запуску
+  - [PRINCIPLE_5_NAME] -> V. Впровадження залежностей через конструктори або setter-методи
+- Added sections:
+  - VI. Мовні правила іменування та документації
+  - VII. Розміщення UML-діаграм
+  - VIII. Мова специфікації проєкту
+  - Технологічні та мовні обмеження
+  - Процес розробки та артефакти
+- Removed sections:
+  - Узагальнені шаблонні секції [SECTION_2_NAME]/[SECTION_3_NAME]
+- Templates requiring updates:
+  - ✅ .specify/templates/plan-template.md (перевірено: посилається на constitution без жорстких залежностей)
+  - ✅ .specify/templates/spec-template.md (перевірено: не потребує змін)
+  - ✅ .specify/templates/tasks-template.md (перевірено: не потребує змін)
+- Follow-up TODOs: none
+-->
+# Vehicle Rental Service Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Мінімальна складність
+Проєкт MUST використовувати найпростіші архітектурні та програмні рішення, що
+достатні для виконання навчальної задачі. Заборонено додавати зайві шари,
+абстракції, патерни, конфігурації або інфраструктуру без явної потреби. Будь-яке
+рішення MUST мати пряму користь для предметної області «Служба прокату транспорту».
+Обґрунтування: мінімальна складність зменшує когнітивне навантаження та полегшує
+перевірку навчального результату.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Єдина відповідальність класів
+Кожен клас MUST мати одну чітку відповідальність відповідно до Single
+Responsibility Principle (SRP). Клас MUST мати одну причину для зміни; змішування
+доменних правил, введення/виведення, координації та зберігання даних в одному
+класі заборонено, якщо це не виправдано найпростішою структурою навчального
+прикладу. Обґрунтування: SRP робить код зрозумілим, тестованим і простим для
+розширення в межах навчального проєкту.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Консольні імітації замість зовнішніх дій
+Методи, які в реальній системі виконували б зовнішні операції (звернення до БД,
+мережі, файлових сервісів, платіжних систем тощо), на цьому етапі MUST лише
+виводити в консоль зрозуміле повідомлення про виконану дію та ключові параметри.
+Реальні інтеграції та побічні зовнішні ефекти заборонені. Обґрунтування: це
+дозволяє зосередитися на моделюванні предметної області без складності
+інфраструктури.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Лише командний рядок для збірки та запуску
+Компіляція та запуск застосунку MUST виконуватися виключно з командного рядка
+стандартними інструментами Java/JDK. Проєкт MUST NOT залежати від IDE-специфічних
+кроків, графічних майстрів збірки або обов'язкових зовнішніх сервісів. На цьому
+етапі НЕ передбачається використання зовнішніх сервісів і баз даних.
+Обґрунтування: відтворюваний запуск із CLI гарантує однакову перевірку роботи в
+будь-якому середовищі.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Впровадження залежностей через конструктори або setter-методи
+Dependency Injection (DI) MUST здійснюватися лише через конструктори або
+setter-методи. Використання статичних методів, статичних фабрик прихованого
+стану, service locator або глобальних синглтонів для впровадження залежностей
+заборонено. Обґрунтування: явні залежності спрощують розуміння зв'язків між
+класами та підтримують контрольовану ініціалізацію об'єктів.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Мовні правила іменування та документації
+Назви класів, методів, атрибутів, пакетів та інших програмних елементів MUST бути
+англійською мовою. Коментарі до коду, пояснення, текстові повідомлення в
+документації репозиторію та обговорення рішень MUST бути українською мовою.
+Обґрунтування: англійські ідентифікатори зберігають сумісність з Java-конвенціями,
+а українські пояснення забезпечують зрозумілість у навчальному контексті.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### VII. Розміщення UML-діаграм
+UML-діаграми проєкту MUST зберігатися в каталозі `docs/` у текстовому форматі
+(PlantUML для діаграми варіантів використання, Mermaid для інших діаграм). Бінарні або непрозорі формати НЕ є основним джерелом
+діаграм. Обґрунтування: текстові діаграми легко версіонуються та переглядаються в
+Git.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VIII. Мова специфікації проєкту
+Специфікація проєкту, плани, задачі та інші артефакти специфікації MUST вестися
+українською мовою. Англійська допускається лише для ідентифікаторів коду, імен
+файлів/команд, технічних термінів та цитат з інструментів. Обґрунтування: єдина
+мова специфікації зменшує неоднозначність вимог.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Технологічні та мовні обмеження
+
+- Проєкт є навчальним Java-застосунком для предметної області «Служба прокату
+  транспорту».
+- Дозволена реалізація MUST обмежуватися стандартними можливостями JDK та кодом
+  проєкту, якщо інше окремо не затверджено зміною конституції.
+- Зовнішні сервіси, бази даних, мережеві API, брокери повідомлень та сторонні
+  сховища даних на поточному етапі заборонені.
+- Усі зміни MUST зберігати можливість компіляції та запуску з командного рядка.
+- Структура коду MUST відображати предметну область прокату транспорту
+  (наприклад, транспорт, клієнт, договір оренди) без надлишкової узагальненості.
+
+## Процес розробки та артефакти
+
+- Кожна зміна MUST перевірятися на відповідність принципам I-VIII перед
+  завершенням роботи.
+- Для нових або змінених класів автор MUST переконатися, що відповідальність
+  класу описується одним реченням.
+- Будь-яка поведінка, що імітує зовнішню дію, MUST мати видимий консольний
+  вивід.
+- Якщо додаються UML-діаграми, вони MUST розміщуватися в `docs/` та мати
+  текстовий вихідний формат.
+- Специфікаційні документи в `.specify/` та супровідні пояснення MUST бути
+  українською мовою.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Ця конституція має пріоритет над іншими локальними робочими домовленостями для
+  цього репозиторію.
+- Зміни до конституції MUST вноситися через оновлення цього файлу з описом
+  причини, датою внесення та оновленням версії.
+- Версіонування конституції MUST відбуватися за Semantic Versioning:
+  - MAJOR: несумісні зміни або видалення принципів;
+  - MINOR: новий принцип/розділ або суттєве розширення правил;
+  - PATCH: уточнення формулювань без зміни змісту вимог.
+- Кожен план, специфікація та реалізація MUST проходити перевірку відповідності
+  (Constitution Check) перед початком та перед завершенням роботи.
+- Винятки допускаються лише якщо вони явно задокументовані в плані з
+  обґрунтуванням та оцінкою простішої альтернативи.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
