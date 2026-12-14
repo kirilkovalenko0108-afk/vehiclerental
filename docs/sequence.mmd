@@ -10,9 +10,16 @@ sequenceDiagram
 
     %% UC1: Орендар бронює транспорт на мапі (Renter.bookVehicle)
     Renter->>Vehicle: isAvailable()
-    Vehicle-->>Renter: true
-    Renter->>Rental: new Rental(rentalId, renter, vehicle)
-    Rental-->>Renter: бронювання створено
+    alt Транспорт недоступний
+        Vehicle-->>Renter: false
+        Renter->>Geo: locateVehicle(otherVehicleId)
+        Geo-->>Renter: координати іншого транспорту
+        Note over Renter,Geo: Відмова або вибір іншого транспорту
+    else Транспорт доступний
+        Vehicle-->>Renter: true
+        Renter->>Rental: new Rental(rentalId, renter, vehicle)
+        Rental-->>Renter: бронювання створено
+    end
 
     %% UC2: Оператор підтверджує оренду й розблоковує транспорт
     Operator->>Rental: confirm()
@@ -28,10 +35,17 @@ sequenceDiagram
     %% UC4: Орендар завершує оренду й отримує рахунок (Renter.endRental)
     Renter->>Rental: finish(geolocationService)
     Rental->>Geo: locateVehicle(vehicleId)
-    Geo-->>Rental: координати фінішу
-    Rental->>Trip: finish(endLocation)
-    Rental->>Trip: getDurationMinutes()
-    Trip-->>Rental: тривалість поїздки
-    Rental->>Rental: calculateTotal()
-    Rental->>Invoice: new Invoice(invoiceId, amount)
-    Rental-->>Renter: рахунок (Invoice)
+    alt Дані геолокації відсутні
+        Geo-->>Rental: дані відсутні
+        Rental->>Invoice: new Invoice(invoiceId, amount)
+        Rental-->>Renter: рахунок за наявними даними
+        Note over Renter,Invoice: Контрольований результат: задокументована помилка розрахунку
+    else Дані геолокації доступні
+        Geo-->>Rental: координати фінішу
+        Rental->>Trip: finish(endLocation)
+        Rental->>Trip: getDurationMinutes()
+        Trip-->>Rental: тривалість поїздки
+        Rental->>Rental: calculateTotal()
+        Rental->>Invoice: new Invoice(invoiceId, amount)
+        Rental-->>Renter: рахунок (Invoice)
+    end

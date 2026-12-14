@@ -125,6 +125,7 @@ classDiagram
     %% Залежності через параметри та результати методів
     Rental ..> Invoice : формує
     Renter ..> Vehicle : бронює
+    Renter ..> GeolocationService : шукає на мапі
     Renter ..> Rental : створює / завершує
     Renter ..> Invoice : отримує
     Operator ..> Rental : підтверджує
