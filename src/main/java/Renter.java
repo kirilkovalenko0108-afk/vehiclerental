@@ -10,6 +10,10 @@ public class Renter extends RentalParticipant implements IVehicleStatus {
 
     public Rental bookVehicle(Vehicle vehicle, RentalFactory rentalFactory) {
         System.out.println("Орендар " + name + " намагається забронювати транспорт " + vehicle.getVehicleId() + " (без часових параметрів).");
+        if (rentalFactory == null) {
+            System.out.println("Попередження: фабрика Rental недоступна через помилку збереження даних. Бронювання пропущено.");
+            return null;
+        }
         if (!vehicle.isAvailable()) {
             System.out.println("Відмова: транспорт " + vehicle.getVehicleId() + " недоступний. Запропонуйте інший транспорт.");
             return null;

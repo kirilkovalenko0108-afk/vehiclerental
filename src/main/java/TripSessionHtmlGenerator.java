@@ -26,7 +26,8 @@ public class TripSessionHtmlGenerator {
                 .append("<th>sessionId</th><th>startLocation</th><th>endLocation</th>")
                 .append("<th>durationMinutes</th></tr></thead><tbody>");
         if (records.isEmpty()) {
-            html.append("<tr><td colspan=\"4\">Немає збережених сеансів</td></tr>");
+            html.append("</tbody></table>")
+                    .append("<p>Немає збережених сеансів</p>");
         } else {
             for (TripSessionRecord record : records) {
                 html.append("<tr>")
@@ -36,8 +37,9 @@ public class TripSessionHtmlGenerator {
                         .append("<td>").append(record.durationMinutes()).append("</td>")
                         .append("</tr>");
             }
+            html.append("</tbody></table>");
         }
-        html.append("</tbody></table></body></html>");
+        html.append("</body></html>");
         try {
             Files.createDirectories(Path.of("target"));
             Files.writeString(Path.of("target/index.html"), html, StandardCharsets.UTF_8);

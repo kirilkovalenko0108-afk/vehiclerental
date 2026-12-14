@@ -5,9 +5,15 @@ public class RentalDemo {
 
     public static void main(String[] args) {
         System.out.println("=== Демонстрація прототипу служби прокату транспорту ===");
-        Injector injector = Guice.createInjector(new RentalPersistenceModule());
-        RentalFactory rentalFactory = injector.getInstance(RentalFactory.class);
-        TripSessionStorage storage = injector.getInstance(TripSessionStorage.class);
+        RentalFactory rentalFactory = null;
+        TripSessionStorage storage = null;
+        try {
+            Injector injector = Guice.createInjector(new RentalPersistenceModule());
+            rentalFactory = injector.getInstance(RentalFactory.class);
+            storage = injector.getInstance(TripSessionStorage.class);
+        } catch (RuntimeException exception) {
+            System.out.println("Попередження: не вдалося ініціалізувати SQLite або отримати компоненти Guice. Сценарії бронювання продовжуються без збереження.");
+        }
         TripSessionHtmlGenerator htmlGenerator = new TripSessionHtmlGenerator(storage);
 
         GeolocationService geoService = new GeolocationService();
