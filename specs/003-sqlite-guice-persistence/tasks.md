@@ -185,3 +185,7 @@
 - Завдання позначені `[P]` стосуються різних файлів і не залежать від незавершених завдань.
 - Кожне завдання містить точну назву файлу або каталогу.
 - Формат усіх завдань відповідає checkbox + Task ID + optional [P] + user-story label.
+
+## Phase 7: Convergence
+
+- [ ] T040 Додати контрольовану обробку помилок читання/запису SQLite з українським консольним повідомленням і продовженням завершення сценарію, де це можливо, у `src/main/java/Rental.java`, `src/main/java/RentalDemo.java` та `src/main/java/TripSessionHtmlGenerator.java` відповідно до Edge Cases специфікації (partial)
