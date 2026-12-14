@@ -28,6 +28,7 @@ sequenceDiagram
     Rental->>Vehicle: confirm()
     Operator->>Vehicle: unlock()
     Operator->>Rental: start(geolocationService)
+    Note over Operator,Rental: У прототипі цей крок виконує RentalDemo від імені оператора
     Rental->>Geo: locateVehicle(vehicleId)
     Geo-->>Rental: координати старту
     Rental->>Vehicle: startRide()
@@ -59,6 +60,13 @@ sequenceDiagram
     Technician->>Defect: new DefectReport(reportId, vehicle, description)
     Technician->>Vehicle: markFaulty(description)
     Vehicle-->>Technician: стан "Несправний"
+    Note over Renter,Vehicle: Оренда завершується контрольовано: сеанс закривається, рахунок формується за наявними даними
+    Renter->>Rental: finish(geolocationService)
+    Rental->>Trip: finish(endLocation)
+    Rental->>Rental: calculateTotal()
+    Rental->>Invoice: new Invoice(invoiceId, amount)
+    Rental-->>Renter: рахунок (Invoice)
+    Note over Rental,Vehicle: Транспорт не повертається в доступний пул (стан "Несправний")
     Technician->>Technician: decommissionVehicle(vehicle)
     Technician->>Vehicle: decommission()
     Vehicle-->>Technician: стан "Виведений з обігу"

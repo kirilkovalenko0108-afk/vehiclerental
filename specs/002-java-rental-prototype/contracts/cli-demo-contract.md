@@ -3,7 +3,7 @@
 Прототип не має зовнішнього API. Контрактом є консольний сценарій `RentalDemo` (CLI) та очікувані повідомлення.
 
 ## Команда запуску (після компіляції)
-- `java -Dfile.encoding=UTF-8 -cp out RentalDemo`
+- `java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -cp out RentalDemo`
 
 ## Сценарій (порядок обов'язковий)
 1. **UC1 Бронювання**: створення/вибір `Renter` і `Vehicle`; перевірка доступності; створення `Rental`.

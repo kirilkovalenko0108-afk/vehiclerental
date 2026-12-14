@@ -51,8 +51,15 @@ public class Rental {
             throwInvalid("Сервіс геолокації не може бути порожнім.");
         }
         System.out.println("Завершення оренди " + rentalId + "...");
-        vehicle.startFinishing();
-        this.state = "завершується";
+        boolean faulty = Vehicle.STATUS_FAULTY.equals(vehicle.getStatus());
+        if (faulty) {
+            System.out.println("Контрольоване завершення: транспорт " + vehicle.getVehicleId()
+                    + " у стані '" + Vehicle.STATUS_FAULTY + "', оренда закривається без повернення в доступний пул.");
+            this.state = "завершується (несправність)";
+        } else {
+            vehicle.startFinishing();
+            this.state = "завершується";
+        }
 
         String endLocation = geolocationService.locateVehicle(vehicle.getVehicleId());
         if (endLocation == null || endLocation.trim().isEmpty()) {
@@ -66,10 +73,15 @@ public class Rental {
         tripSession.finish(endLocation);
         double amount = calculateTotal();
         Invoice invoice = new Invoice("INV-" + rentalId, amount);
-        vehicle.markInvoiced();
-        vehicle.makeAvailableAfterInvoice();
-        this.state = "рахунок сформовано";
-        System.out.println("Оренду " + rentalId + " завершено. Стан: " + state + ".");
+        if (faulty) {
+            this.state = "завершено через несправність";
+            System.out.println("Оренду " + rentalId + " завершено контрольовано через несправність. Рахунок сформовано за наявними даними.");
+        } else {
+            vehicle.markInvoiced();
+            vehicle.makeAvailableAfterInvoice();
+            this.state = "рахунок сформовано";
+            System.out.println("Оренду " + rentalId + " завершено. Стан: " + state + ".");
+        }
         return invoice;
     }
 

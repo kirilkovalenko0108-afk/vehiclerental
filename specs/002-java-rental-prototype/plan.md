@@ -27,7 +27,7 @@
 - [x] **II. SRP** — окремі ролі: Renter/Operator/Technician/Vehicle/Rental/TripSession/GeolocationService/Invoice/DefectReport; RentalDemo лише координує демо.
 - [x] **III. Консольна спостережуваність** — кожен ключовий крок друкує стан/дію/результат українською.
 - [x] **IV. Лише стандартний JDK** — компіляція/запуск javac/java, без Maven/Gradle/IDE-файлів.
-- [x] **V. DI через конструктор/параметри** — GeolocationService передається в Rental.start/finish; без сінглтонів/локаторів.
+- [x] **V. DI через конструктор/параметри** — GeolocationService передається як явний параметр Rental.start/finish (задокументований виняток до Принципу V; див. Complexity Tracking); без сінглтонів/локаторів.
 - [x] **VI. Українські імена/тексти** — доменні назви за UML, повідомлення/коментарі (за потреби) українською.
 - [x] **VII. Узгодження з UML** — модель 1:1 з docs/class.mmd, поведінка з docs/sequence.mmd, стани з docs/state.mmd, CRC узгоджений.
 - [x] **VIII. Єдина мова специфікації** — plan/spec/README/повідомлення українською.
@@ -111,4 +111,4 @@ out/                         # локальний каталог компіля�
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| (none) | — | — |
+| **V. DI лише через конструктори/setter-методи** — `GeolocationService` передається параметром у `Rental.start(geolocationService)` / `Rental.finish(geolocationService)` | Сервіс геолокації є транзитною зовнішньою залежністю на час виклику; `docs/class.mmd` вимагає саме залежність `Rental ..> GeolocationService`, а не асоціацію чи збережене поле. Передача параметром зберігає явність залежності, унеможливлює прихований стан і не створює зайвої асоціації. | Зберігання `GeolocationService` у полі `Rental` через конструктор/setter перетворило б залежність на асоціацію, суперечило б `docs/class.mmd`/`sequence.mmd` і додало б об'єкту зайву відповідальність; створення сервісу всередині домену порушило б DI та SRP. |

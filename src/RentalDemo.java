@@ -84,7 +84,12 @@ public class RentalDemo {
             try {
                 DefectReport report = technician.registerDefect(scooter3, "Проблема з гальмами");
                 System.out.println("Дефект зафіксовано (звіт " + report.getReportId() + ", серйозність: " + report.getSeverity() + ").");
-                System.out.println("Оренда " + activeRental.getRentalId() + " завершується контрольовано після виявлення дефекту. Поточний стан транспорту: " + scooter3.getStatus() + ".");
+                Invoice defectInvoice = renter.endRental(activeRental, geoService);
+                System.out.println("Оренду " + activeRental.getRentalId() + " завершено контрольовано після виявлення дефекту."
+                        + " Стан оренди: " + activeRental.getState()
+                        + ", стан транспорту: " + scooter3.getStatus()
+                        + ", рахунок: " + defectInvoice.getInvoiceId()
+                        + " на суму " + defectInvoice.getAmount() + " грн.");
             } catch (IllegalStateException e) {
                 System.out.println("Контрольована ситуація: " + e.getMessage());
             }

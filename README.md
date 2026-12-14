@@ -26,17 +26,11 @@ java -version
 - `docs/` — UML/CRC артефакти (`class.mmd`, `sequence.mmd`, `state.mmd`, `usecase.puml`, `crc.xlsx`).
 - `specs/002-java-rental-prototype/` — специфікація, план, задачі, quickstart.
 
-## Компіляція (PowerShell)
-З кореня репозиторію:
+## Компіляція та запуск (PowerShell)
+З кореня репозиторію — рівно дві команди:
 ```powershell
-New-Item -ItemType Directory -Force -Path out | Out-Null
-$files = Get-ChildItem -Recurse -Path src -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
-```
-
-## Запуск (PowerShell)
-```powershell
-java -Dfile.encoding=UTF-8 -cp out RentalDemo
+javac -encoding UTF-8 -d out src\*.java
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -cp out RentalDemo
 ```
 
 ## Очікуваний результат (скорочено)

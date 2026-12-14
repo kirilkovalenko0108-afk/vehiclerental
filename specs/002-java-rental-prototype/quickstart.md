@@ -11,16 +11,11 @@ javac -version
 java -version
 ```
 
-## Компіляція (PowerShell)
+## Компіляція та запуск (PowerShell)
+З кореня репозиторію — рівно дві команди:
 ```powershell
-New-Item -ItemType Directory -Force -Path out | Out-Null
-$files = Get-ChildItem -Recurse -Path src -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
-```
-
-## Запуск демо-сценарію
-```powershell
-java -Dfile.encoding=UTF-8 -cp out RentalDemo
+javac -encoding UTF-8 -d out src\*.java
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" "-Dstderr.encoding=UTF-8" -cp out RentalDemo
 ```
 
 ## Очікуваний результат (ручна перевірка)
