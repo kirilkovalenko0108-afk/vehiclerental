@@ -1,4 +1,4 @@
-﻿# Завдання: Імітаційний прототип системи оренди самокатів (Java)
+# Завдання: Імітаційний прототип системи оренди самокатів (Java)
 
 **Вхід**: документи з `/specs/002-java-rental-prototype/`  
 **Передумови**: plan.md (обов'язково), spec.md (обов'язково), research.md, data-model.md, contracts/, quickstart.md
@@ -17,9 +17,9 @@
 
 **Мета**: підготувати мінімальну структуру проєкту для Java-прототипу.
 
-- [ ] T001 Створити структуру каталогів `src/` та `out/` згідно з планом у `specs/002-java-rental-prototype/plan.md` (без додаткових фреймворків)
-- [ ] T002 Оновити правила ігнорування артефактів компіляції Java у `.gitignore` (`out/`, `*.class`)
-- [ ] T003 [P] Перевірити наявність вхідних проєктних артефактів `docs/class.mmd`, `docs/sequence.mmd`, `docs/state.mmd`, `docs/usecase.puml`, `docs/crc.xlsx` і зафіксувати відсутні/пошкоджені файли в нотатці виконання
+- [X] T001 Створити структуру каталогів `src/` та `out/` згідно з планом у `specs/002-java-rental-prototype/plan.md` (без додаткових фреймворків)
+- [X] T002 Оновити правила ігнорування артефактів компіляції Java у `.gitignore` (`out/`, `*.class`)
+- [X] T003 [P] Перевірити наявність вхідних проєктних артефактів `docs/class.mmd`, `docs/sequence.mmd`, `docs/state.mmd`, `docs/usecase.puml`, `docs/crc.xlsx` і зафіксувати відсутні/пошкоджені файли в нотатці виконання
 
 ---
 
@@ -29,9 +29,9 @@
 
 **⚠️ КРИТИЧНО**: роботу над US1–US4 не починати до завершення цієї фази.
 
-- [ ] T004 Створити інтерфейс статусу транспорту в `src/IVehicleStatus.java` з методами `getStatus()` і `setStatus(String status)` згідно з `docs/class.mmd`
-- [ ] T005 Створити абстрактний клас учасника оренди в `src/RentalParticipant.java` з полями `id`, `name`, `status`, конструктором, `contactInfo()` та базовою валідацією `id/name` (без реалізації `IVehicleStatus`; інтерфейс реалізують `Renter`, `Operator`, `Technician` як у `docs/class.mmd`)
-- [ ] T006 [P] Створити сервіс геолокації-заглушку в `src/GeolocationService.java` з методами `locateVehicle(String vehicleId)` і `trackTrip(String sessionId)` для DI через параметри
+- [X] T004 Створити інтерфейс статусу транспорту в `src/IVehicleStatus.java` з методами `getStatus()` і `setStatus(String status)` згідно з `docs/class.mmd`
+- [X] T005 Створити абстрактний клас учасника оренди в `src/RentalParticipant.java` з полями `id`, `name`, `status`, конструктором, `contactInfo()` та базовою валідацією `id/name` (без реалізації `IVehicleStatus`; інтерфейс реалізують `Renter`, `Operator`, `Technician` як у `docs/class.mmd`)
+- [X] T006 [P] Створити сервіс геолокації-заглушку в `src/GeolocationService.java` з методами `locateVehicle(String vehicleId)` і `trackTrip(String sessionId)` для DI через параметри
 
 **Checkpoint**: базові контракти готові — можна починати user stories.
 
@@ -45,14 +45,14 @@
 
 ### Реалізація для User Story 1
 
-- [ ] T007 [P] [US1] Створити клас транспорту в `src/Vehicle.java` (поля `vehicleId/type/status/location`, конструктор, `isAvailable()`, `unlock()`, `getLocation()`) з початковим станом «доступний»
-- [ ] T008 [P] [US1] Створити клас сесії поїздки в `src/TripSession.java` (поля `sessionId/startLocation/endLocation/durationMinutes`, `start()`, `finish()`, `getDurationMinutes()`) з фіксованою тривалістю для демо
-- [ ] T009 [P] [US1] Створити клас рахунку в `src/Invoice.java` (поля `invoiceId/amount/issuedAt`, конструктор, `getAmount()`)
-- [ ] T010 [P] [US1] Створити клас орендаря в `src/Renter.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `paymentMethod`, overload `bookVehicle(...)`, `endRental(...)` та override `contactInfo/getStatus/setStatus`
-- [ ] T011 [P] [US1] Створити клас оператора в `src/Operator.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `employeeId`, `confirmRental(...)`, `unlockVehicle(...)` та override статусів
-- [ ] T012 [US1] Створити клас оренди в `src/Rental.java` (поля `rentalId/renter/vehicle/tripSession/state`, іменована константа тарифу за хвилину, `confirm()`, `start(GeolocationService)`, `finish(GeolocationService)`, `final calculateTotal()`) з розрахунком `getDurationMinutes() * тариф`; `Invoice.amount` = результат `calculateTotal()`
-- [ ] T013 [US1] Реалізувати консольний сценарій UC1 -> UC2 -> UC4 у `src/RentalDemo.java` (`main`) з послідовними повідомленнями українською
-- [ ] T014 [US1] Додати у `src/RentalDemo.java` вивід ключових даних для ручної перевірки (ідентифікатори оренди/транспорту/сесії, тривалість, тариф, сума рахунку)
+- [X] T007 [P] [US1] Створити клас транспорту в `src/Vehicle.java` (поля `vehicleId/type/status/location`, конструктор, `isAvailable()`, `unlock()`, `getLocation()`) з початковим станом «доступний»
+- [X] T008 [P] [US1] Створити клас сесії поїздки в `src/TripSession.java` (поля `sessionId/startLocation/endLocation/durationMinutes`, `start()`, `finish()`, `getDurationMinutes()`) з фіксованою тривалістю для демо
+- [X] T009 [P] [US1] Створити клас рахунку в `src/Invoice.java` (поля `invoiceId/amount/issuedAt`, конструктор, `getAmount()`)
+- [X] T010 [P] [US1] Створити клас орендаря в `src/Renter.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `paymentMethod`, overload `bookVehicle(...)`, `endRental(...)` та override `contactInfo/getStatus/setStatus`
+- [X] T011 [P] [US1] Створити клас оператора в `src/Operator.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `employeeId`, `confirmRental(...)`, `unlockVehicle(...)` та override статусів
+- [X] T012 [US1] Створити клас оренди в `src/Rental.java` (поля `rentalId/renter/vehicle/tripSession/state`, іменована константа тарифу за хвилину, `confirm()`, `start(GeolocationService)`, `finish(GeolocationService)`, `final calculateTotal()`) з розрахунком `getDurationMinutes() * тариф`; `Invoice.amount` = результат `calculateTotal()`
+- [X] T013 [US1] Реалізувати консольний сценарій UC1 -> UC2 -> UC4 у `src/RentalDemo.java` (`main`) з послідовними повідомленнями українською
+- [X] T014 [US1] Додати у `src/RentalDemo.java` вивід ключових даних для ручної перевірки (ідентифікатори оренди/транспорту/сесії, тривалість, тариф, сума рахунку)
 
 **Checkpoint**: US1 повністю працює незалежно і є MVP демо.
 
@@ -66,11 +66,11 @@
 
 ### Реалізація для User Story 2
 
-- [ ] T015 [P] [US2] Створити клас звіту про дефект у `src/DefectReport.java` (поля `reportId/description/createdAt/severity`, конструктор, `getSeverity()`)
-- [ ] T016 [P] [US2] Створити клас техніка в `src/Technician.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `specialization`, `registerDefect(...)`, `decommissionVehicle(...)` та override статусів
-- [ ] T017 [US2] Реалізувати переходи станів і перевірки доступності в `src/Vehicle.java` відповідно до `docs/state.mmd` (стани `Доступний`, `Заброньований`, `Підтверджений`, `В оренді`, `Завершується`, `Рахунок сформовано`, `Несправний`, `Виведений з обігу`; відхилення бронювання повертає у `Доступний`)
-- [ ] T018 [US2] Додати валідацію вхідних даних і контрольовані помилки в `src/RentalParticipant.java`, `src/Vehicle.java`, `src/TripSession.java`, `src/Rental.java` (null/порожні значення, недопустимі переходи, подвійні дії)
-- [ ] T019 [US2] Розширити `src/RentalDemo.java` альтернативним сценарієм UC3 та контрольованими граничними випадками: недоступний транспорт, відхилення бронювання оператором, відсутня геолокація при завершенні (запасна локація `"невідомо"` + формування рахунку), дефект під час активної оренди (контрольоване повідомлення/завершення), один навмисний некоректний аргумент (FR-028)
+- [X] T015 [P] [US2] Створити клас звіту про дефект у `src/DefectReport.java` (поля `reportId/description/createdAt/severity`, конструктор, `getSeverity()`)
+- [X] T016 [P] [US2] Створити клас техніка в `src/Technician.java` (extends `RentalParticipant`, implements `IVehicleStatus`) з `specialization`, `registerDefect(...)`, `decommissionVehicle(...)` та override статусів
+- [X] T017 [US2] Реалізувати переходи станів і перевірки доступності в `src/Vehicle.java` відповідно до `docs/state.mmd` (стани `Доступний`, `Заброньований`, `Підтверджений`, `В оренді`, `Завершується`, `Рахунок сформовано`, `Несправний`, `Виведений з обігу`; відхилення бронювання повертає у `Доступний`)
+- [X] T018 [US2] Додати валідацію вхідних даних і контрольовані помилки в `src/RentalParticipant.java`, `src/Vehicle.java`, `src/TripSession.java`, `src/Rental.java` (null/порожні значення, недопустимі переходи, подвійні дії)
+- [X] T019 [US2] Розширити `src/RentalDemo.java` альтернативним сценарієм UC3 та контрольованими граничними випадками: недоступний транспорт, відхилення бронювання оператором, відсутня геолокація при завершенні (запасна локація `"невідомо"` + формування рахунку), дефект під час активної оренди (контрольоване повідомлення/завершення), один навмисний некоректний аргумент (FR-028)
 
 **Checkpoint**: US1 і US2 працюють незалежно; некоректні дії не ламають демо.
 
@@ -84,10 +84,10 @@
 
 ### Реалізація для User Story 3
 
-- [ ] T020 [US3] Створити `README.md` з призначенням прототипу, передумовами (встановлений JDK) та коротким описом структури (`src/`, `docs/`, `specs/`)
-- [ ] T021 [US3] Додати в `README.md` покрокові команди компіляції та запуску для PowerShell (`javac`, `java -cp out RentalDemo`) і очікуваний результат згідно з `specs/002-java-rental-prototype/quickstart.md`
-- [ ] T022 [US3] Додати в `README.md` примітку про обмеження прототипу (консольний демо, без БД/GUI/фреймворків, ручна перевірка) відповідно до конституції
-- [ ] T022a [US3] Забезпечити/перевірити UTF-8 для `src/*.java` та `README.md` і коректний вивід українських повідомлень у консолі (FR-026)
+- [X] T020 [US3] Створити `README.md` з призначенням прототипу, передумовами (встановлений JDK) та коротким описом структури (`src/`, `docs/`, `specs/`)
+- [X] T021 [US3] Додати в `README.md` покрокові команди компіляції та запуску для PowerShell (`javac`, `java -cp out RentalDemo`) і очікуваний результат згідно з `specs/002-java-rental-prototype/quickstart.md`
+- [X] T022 [US3] Додати в `README.md` примітку про обмеження прототипу (консольний демо, без БД/GUI/фреймворків, ручна перевірка) відповідно до конституції
+- [X] T022a [US3] Забезпечити/перевірити UTF-8 для `src/*.java` та `README.md` і коректний вивід українських повідомлень у консолі (FR-026)
 
 **Checkpoint**: проєкт можна запустити без IDE/збірників.
 
@@ -101,10 +101,10 @@
 
 ### Реалізація для User Story 4
 
-- [ ] T023 [P] [US4] Звірити `src/*.java` з `docs/class.mmd` (класи, атрибути, методи, зв’язки, final/override/overload) і виправити розбіжності в коді або у відповідних артефактах `docs/` (включно з `durationMinutes` у `TripSession` та статичною константою тарифу в `Rental`)
-- [ ] T024 [P] [US4] Звірити послідовність дій у `src/RentalDemo.java` з `docs/sequence.mmd` та стани/переходи в `src/Vehicle.java` і `src/Rental.java` з `docs/state.mmd`; виправити розбіжності
-- [ ] T025 [US4] Оновити `docs/class.mmd` (додати клас `RentalDemo`, атрибут `durationMinutes` у `TripSession`, статичну константу тарифу в `Rental`), `docs/sequence.mmd` (додати кроки UC3: реєстрація дефекту техніком, виведення з обігу) і `docs/crc.xlsx` (додати картку `RentalDemo`); синхронізувати відповідальності з `docs/crc.xlsx`
-- [ ] T026 [US4] Перевірити дотримання `.specify/memory/constitution.md` у `src/*.java`, `README.md`, `specs/002-java-rental-prototype/quickstart.md` (без БД/GUI/фреймворків, DI через конструктори/параметри/setter-методи за потреби, ручна перевірка) і виправити порушення
+- [X] T023 [P] [US4] Звірити `src/*.java` з `docs/class.mmd` (класи, атрибути, методи, зв’язки, final/override/overload) і виправити розбіжності в коді або у відповідних артефактах `docs/` (включно з `durationMinutes` у `TripSession` та статичною константою тарифу в `Rental`)
+- [X] T024 [P] [US4] Звірити послідовність дій у `src/RentalDemo.java` з `docs/sequence.mmd` та стани/переходи в `src/Vehicle.java` і `src/Rental.java` з `docs/state.mmd`; виправити розбіжності
+- [X] T025 [US4] Оновити `docs/class.mmd` (додати клас `RentalDemo`, атрибут `durationMinutes` у `TripSession`, статичну константу тарифу в `Rental`), `docs/sequence.mmd` (додати кроки UC3: реєстрація дефекту техніком, виведення з обігу) і `docs/crc.xlsx` (додати картку `RentalDemo`); синхронізувати відповідальності з `docs/crc.xlsx`
+- [X] T026 [US4] Перевірити дотримання `.specify/memory/constitution.md` у `src/*.java`, `README.md`, `specs/002-java-rental-prototype/quickstart.md` (без БД/GUI/фреймворків, DI через конструктори/параметри/setter-методи за потреби, ручна перевірка) і виправити порушення
 
 **Checkpoint**: код і документація узгоджені з UML/CRC/constitution.
 
@@ -114,9 +114,9 @@
 
 **Мета**: фінальна ручна перевірка та дрібні узгодження між документами.
 
-- [ ] T027 [P] Узгодити очікуваний консольний вивід у `specs/002-java-rental-prototype/contracts/cli-demo-contract.md` і `specs/002-java-rental-prototype/quickstart.md` з фактичним сценарієм `src/RentalDemo.java` (включно з UC3 та граничними випадками з FR-013)
-- [ ] T028 Виконати ручну перевірку збірки/запуску з `specs/002-java-rental-prototype/quickstart.md` (компіляція в `out/`, запуск `RentalDemo`) та зафіксувати результат у нотатці виконання
-- [ ] T029 Провести фінальний перегляд читабельності українських повідомлень/коментарів у `src/*.java` та `README.md` (без зміни бізнес-логіки)
+- [X] T027 [P] Узгодити очікуваний консольний вивід у `specs/002-java-rental-prototype/contracts/cli-demo-contract.md` і `specs/002-java-rental-prototype/quickstart.md` з фактичним сценарієм `src/RentalDemo.java` (включно з UC3 та граничними випадками з FR-013)
+- [X] T028 Виконати ручну перевірку збірки/запуску з `specs/002-java-rental-prototype/quickstart.md` (компіляція в `out/`, запуск `RentalDemo`) та зафіксувати результат у нотатці виконання
+- [X] T029 Провести фінальний перегляд читабельності українських повідомлень/коментарів у `src/*.java` та `README.md` (без зміни бізнес-логіки)
 
 ---
 

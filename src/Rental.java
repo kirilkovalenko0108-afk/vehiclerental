@@ -1,0 +1,120 @@
+public class Rental {
+    private String rentalId;
+    private Renter renter;
+    private Vehicle vehicle;
+    private TripSession tripSession;
+    private String state;
+
+    public static final double RATE_PER_MINUTE = 2.0;
+
+    public Rental(String rentalId, Renter renter, Vehicle vehicle) {
+        validateRequired(rentalId, "Ідентифікатор оренди");
+        if (renter == null) {
+            throwInvalid("Орендар не може бути порожнім.");
+        }
+        if (vehicle == null) {
+            throwInvalid("Транспорт не може бути порожнім.");
+        }
+        this.rentalId = rentalId;
+        this.renter = renter;
+        this.vehicle = vehicle;
+        this.state = "створено";
+        this.tripSession = new TripSession("TS-" + rentalId);
+        System.out.println("Оренду створено: " + rentalId + " для орендаря " + renter.getName() + " і транспорту " + vehicle.getVehicleId() + ". Стан: " + state + ".");
+    }
+
+    public void confirm() {
+        vehicle.confirm();
+        this.state = "підтверджено";
+        System.out.println("Оренду " + rentalId + " підтверджено. Стан: " + state + ".");
+    }
+
+    public void start(GeolocationService geolocationService) {
+        if (geolocationService == null) {
+            throwInvalid("Сервіс геолокації не може бути порожнім.");
+        }
+        System.out.println("Початок поїздки для оренди " + rentalId + "...");
+        String startLocation = geolocationService.locateVehicle(vehicle.getVehicleId());
+        if (startLocation == null || startLocation.trim().isEmpty() || "невідомо".equals(startLocation)) {
+            System.out.println("Попередження: геолокація недоступна, використано запасну локацію 'невідомо'.");
+            startLocation = "невідомо";
+        }
+        vehicle.startRide();
+        tripSession.start(startLocation);
+        geolocationService.trackTrip(tripSession.getSessionId());
+        this.state = "активна";
+        System.out.println("Оренда " + rentalId + " активна. Стан: " + state + ".");
+    }
+
+    public Invoice finish(GeolocationService geolocationService) {
+        if (geolocationService == null) {
+            throwInvalid("Сервіс геолокації не може бути порожнім.");
+        }
+        System.out.println("Завершення оренди " + rentalId + "...");
+        vehicle.startFinishing();
+        this.state = "завершується";
+
+        String endLocation = geolocationService.locateVehicle(vehicle.getVehicleId());
+        if (endLocation == null || endLocation.trim().isEmpty()) {
+            System.out.println("Попередження: дані геолокації відсутні. Використано запасну локацію 'невідомо'.");
+            endLocation = "невідомо";
+        }
+        if ("невідомо".equals(endLocation)) {
+            System.out.println("Геолокація недоступна при завершенні: буде використано запасну локацію 'невідомо', рахунок формується за наявними даними.");
+        }
+
+        tripSession.finish(endLocation);
+        double amount = calculateTotal();
+        Invoice invoice = new Invoice("INV-" + rentalId, amount);
+        vehicle.markInvoiced();
+        vehicle.makeAvailableAfterInvoice();
+        this.state = "рахунок сформовано";
+        System.out.println("Оренду " + rentalId + " завершено. Стан: " + state + ".");
+        return invoice;
+    }
+
+    public final double calculateTotal() {
+        int minutes = tripSession.getDurationMinutes();
+        double total = minutes * RATE_PER_MINUTE;
+        System.out.println("Розрахунок вартості оренди " + rentalId + ": " + minutes + " хв * " + RATE_PER_MINUTE + " грн/хв = " + total + " грн.");
+        return total;
+    }
+
+    public void reject() {
+        vehicle.rejectBooking();
+        this.state = "відхилено";
+        System.out.println("Оренду " + rentalId + " відхилено оператором. Стан: " + state + ".");
+    }
+
+    public String getRentalId() {
+        return rentalId;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public TripSession getTripSession() {
+        return tripSession;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public Renter getRenter() {
+        return renter;
+    }
+
+    private void validateRequired(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throwInvalid(fieldName + " не може бути порожнім.");
+        }
+    }
+
+    private void throwInvalid(String message) {
+        String full = "Помилка: " + message;
+        System.out.println(full);
+        throw new IllegalArgumentException(full);
+    }
+}

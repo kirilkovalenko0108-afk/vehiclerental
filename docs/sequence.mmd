@@ -1,51 +1,64 @@
 sequenceDiagram
-    %% Діаграма послідовності: наскрізний сценарій оренди (UC1 -> UC2 -> UC4)
+    %% Діаграма послідовності: наскрізний сценарій оренди (UC1 -> UC2 -> UC4) + UC3
     actor Renter as Орендар (Renter)
     actor Operator as Оператор (Operator)
+    actor Technician as Технік (Technician)
     participant Rental as Оренда (Rental)
     participant Vehicle as Транспорт (Vehicle)
     participant Geo as Сервіс геолокації (GeolocationService)
     participant Trip as Сеанс поїздки (TripSession)
     participant Invoice as Рахунок (Invoice)
+    participant Defect as Звіт про дефект (DefectReport)
 
     %% UC1: Орендар бронює транспорт на мапі (Renter.bookVehicle)
     Renter->>Vehicle: isAvailable()
     alt Транспорт недоступний
         Vehicle-->>Renter: false
-        Renter->>Geo: locateVehicle(otherVehicleId)
-        Geo-->>Renter: координати іншого транспорту
-        Note over Renter,Geo: Відмова або вибір іншого транспорту
+        Note over Renter,Vehicle: Відмова: бронювання не створено, запропоновано інший транспорт
     else Транспорт доступний
         Vehicle-->>Renter: true
+        Renter->>Vehicle: book()
         Renter->>Rental: new Rental(rentalId, renter, vehicle)
+        Rental->>Trip: new TripSession(sessionId)
         Rental-->>Renter: бронювання створено
     end
 
     %% UC2: Оператор підтверджує оренду й розблоковує транспорт
     Operator->>Rental: confirm()
+    Rental->>Vehicle: confirm()
     Operator->>Vehicle: unlock()
     Operator->>Rental: start(geolocationService)
     Rental->>Geo: locateVehicle(vehicleId)
     Geo-->>Rental: координати старту
-    Rental->>Trip: new TripSession(sessionId)
+    Rental->>Vehicle: startRide()
     Rental->>Trip: start(startLocation)
     Rental->>Geo: trackTrip(sessionId)
     Note over Renter,Trip: Активна поїздка
 
-    %% UC4: Орендар завершує оренду й отримує рахунок (Renter.endRental)
+    %% UC4: Орендар завершує оренду та отримує рахунок (Renter.endRental)
     Renter->>Rental: finish(geolocationService)
+    Rental->>Vehicle: startFinishing()
     Rental->>Geo: locateVehicle(vehicleId)
     alt Дані геолокації відсутні
-        Geo-->>Rental: дані відсутні
-        Rental->>Invoice: new Invoice(invoiceId, amount)
-        Rental-->>Renter: рахунок за наявними даними
-        Note over Renter,Invoice: Контрольований результат: задокументована помилка розрахунку
+        Geo-->>Rental: "невідомо"
+        Note over Rental,Geo: Використано запасну локацію, рахунок за наявними даними
     else Дані геолокації доступні
         Geo-->>Rental: координати фінішу
-        Rental->>Trip: finish(endLocation)
-        Rental->>Trip: getDurationMinutes()
-        Trip-->>Rental: тривалість поїздки
-        Rental->>Rental: calculateTotal()
-        Rental->>Invoice: new Invoice(invoiceId, amount)
-        Rental-->>Renter: рахунок (Invoice)
     end
+    Rental->>Trip: finish(endLocation)
+    Rental->>Rental: calculateTotal()
+    Rental->>Trip: getDurationMinutes()
+    Trip-->>Rental: тривалість поїздки
+    Rental->>Invoice: new Invoice(invoiceId, amount)
+    Rental->>Vehicle: markInvoiced()
+    Rental->>Vehicle: makeAvailableAfterInvoice()
+    Rental-->>Renter: рахунок (Invoice)
+
+    %% UC3: Технік реєструє несправність і виводить транспорт з обігу
+    Technician->>Technician: registerDefect(vehicle, description)
+    Technician->>Defect: new DefectReport(reportId, vehicle, description)
+    Technician->>Vehicle: markFaulty(description)
+    Vehicle-->>Technician: стан "Несправний"
+    Technician->>Technician: decommissionVehicle(vehicle)
+    Technician->>Vehicle: decommission()
+    Vehicle-->>Technician: стан "Виведений з обігу"
