@@ -5,7 +5,7 @@
 ## Summary
 
 Перетворити консольний прототип на Maven-проєкт JDK 21 зі стандартною структурою
-`src/main/java`, `src/test/java` та артефактами в `target`. Зберегти предметну модель
+`src/main/java` та артефактами в `target`. Зберегти предметну модель
 і українські сценарії. Реалізувати збереження композиції `Rental` — `TripSession`
 через інтерфейс сервісу SQLite. Google Guice 7 створюватиме фабрику для `Rental`,
 впроваджуючи сервіс у конструкторний `final`-параметр. Після сценаріїв програма
@@ -19,8 +19,6 @@
 `guice-assistedinject` 7.0.0; `sqlite-jdbc`
 
 **Storage**: Локальний файл SQLite `target/vehiclerental.db`; без зовнішнього сервера
-
-**Testing**: Maven Surefire та JUnit 5 для перевірки сервісу та HTML
 
 **Target Platform**: Консольна Java-програма на Windows/Linux/macOS із локальним файлом
 
@@ -70,9 +68,6 @@ specs/003-sqlite-guice-persistence/
 ```text
 src/main/java/
 └── [наявні класи предметної області та класи SQLite/Guice/HTML]
-
-src/test/java/
-└── [тести сервісу збереження та генерації сторінки]
 
 docs/
 ├── class.mmd
