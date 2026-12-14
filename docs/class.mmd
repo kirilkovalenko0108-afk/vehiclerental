@@ -1,0 +1,134 @@
+classDiagram
+    %% Діаграма класів: служба прокату самокатів і велосипедів
+
+    class IVehicleStatus {
+        <<interface>>
+        +getStatus() String
+        +setStatus(status) void
+    }
+
+    class RentalParticipant {
+        <<abstract>>
+        #id String
+        #name String
+        #status String
+        +RentalParticipant(id, name)
+        +contactInfo() String
+    }
+
+    class Renter {
+        -paymentMethod String
+        +Renter(id, name, paymentMethod)
+        +bookVehicle(vehicle) Rental
+        +bookVehicle(vehicle, timeSlot) Rental «overload»
+        +endRental(rental) Invoice
+        +contactInfo() String «override»
+        +getStatus() String «override»
+        +setStatus(status) void «override»
+    }
+
+    class Operator {
+        -employeeId String
+        +Operator(id, name, employeeId)
+        +confirmRental(rental) void
+        +unlockVehicle(vehicle) void
+        +getStatus() String «override»
+        +setStatus(status) void «override»
+    }
+
+    class Technician {
+        -specialization String
+        +Technician(id, name, specialization)
+        +registerDefect(vehicle, description) DefectReport
+        +decommissionVehicle(vehicle) void
+        +getStatus() String «override»
+        +setStatus(status) void «override»
+    }
+
+    class Vehicle {
+        -vehicleId String
+        -type String
+        -status String
+        -location String
+        +Vehicle(vehicleId, type, location)
+        +isAvailable() boolean
+        +unlock() void
+        +getLocation() String
+    }
+
+    class Rental {
+        -rentalId String
+        -renter Renter
+        -vehicle Vehicle
+        -tripSession TripSession
+        -state String
+        +Rental(rentalId, renter, vehicle)
+        +confirm() void
+        +start(geolocationService) void
+        +finish(geolocationService) Invoice
+        +calculateTotal() double «final»
+    }
+
+    class TripSession {
+        -sessionId String
+        -startLocation String
+        -endLocation String
+        +TripSession(sessionId)
+        +start(startLocation) void
+        +finish(endLocation) void
+        +getDurationMinutes() int
+    }
+
+    class GeolocationService {
+        +GeolocationService()
+        +locateVehicle(vehicleId) String
+        +trackTrip(sessionId) void
+    }
+
+    class Invoice {
+        -invoiceId String
+        -amount double
+        -issuedAt String
+        +Invoice(invoiceId, amount)
+        +getAmount() double
+    }
+
+    class DefectReport {
+        -reportId String
+        -description String
+        -createdAt String
+        -severity String
+        +DefectReport(reportId, vehicle, description)
+        +getSeverity() String
+    }
+
+    %% Наслідування (узагальнення)
+    RentalParticipant <|-- Renter
+    RentalParticipant <|-- Operator
+    RentalParticipant <|-- Technician
+
+    %% Реалізація (імплементація) інтерфейсу
+    IVehicleStatus <|.. Renter
+    IVehicleStatus <|.. Operator
+    IVehicleStatus <|.. Technician
+
+    %% Залежність: Rental отримує сервіс геолокації як параметр методів start/finish
+    Rental ..> GeolocationService : використовує
+
+    %% Композиція: TripSession створюється і живе лише всередині Rental
+    Rental *-- TripSession
+
+    %% Асоціації: Rental зберігає посилання на орендаря і транспорт
+    Rental --> Renter : орендар
+    Rental --> Vehicle : транспорт
+
+    %% Залежності через параметри та результати методів
+    Rental ..> Invoice : формує
+    Renter ..> Vehicle : бронює
+    Renter ..> Rental : створює / завершує
+    Renter ..> Invoice : отримує
+    Operator ..> Rental : підтверджує
+    Operator ..> Vehicle : розблоковує
+    Technician ..> Vehicle : обслуговує
+    Technician ..> DefectReport : створює
+    DefectReport --> Vehicle : стосується

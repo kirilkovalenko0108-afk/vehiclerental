@@ -1,4 +1,4 @@
-﻿# Data Model: UML-документація прокату транспорту
+# Data Model: UML-документація прокату транспорту
 
 **Дата**: 2026-12-14  
 **Джерело**: `specs/001-uml-domain-spec/spec.md`
@@ -17,7 +17,7 @@
 | Технік | `Technician` | Клас | Реєструє несправність, виводить транспорт з обігу | `specialization`; `registerDefect(...)`, `decommissionVehicle(...)` |
 | IСтатусТранспорту | `IVehicleStatus` | Інтерфейс | Контракт зміни/перевірки статусу транспорту | `getStatus()`, `setStatus(...)` |
 | Транспортний засіб | `Vehicle` | Клас | Самокат/велосипед як об'єкт прокату | `vehicleId`, `type`, `status`, `location` |
-| Оренда | `Rental` | Клас | Бізнес-операція оренди | `rentalId`, `startTime`, `endTime`, `state`; `calculateTotal() <<final>>` (приклад маркера) |
+| Оренда | `Rental` | Клас | Бізнес-операція оренди | `rentalId`, `startTime`, `endTime`, `state`; `calculateTotal() «final»` (приклад маркера) |
 | Сеанс поїздки | `TripSession` | Клас | Активна сесія поїздки в межах оренди | `sessionId`, `startLocation`, `endLocation`; `start()`, `finish()` |
 | Сервіс геолокації | `GeolocationService` | Клас/сервіс | Визначення/надання координат | `locateVehicle(...)`, `trackTrip(...)` |
 | Рахунок | `Invoice` | Клас | Результат завершення оренди | `invoiceId`, `amount`, `issuedAt` |
@@ -42,9 +42,9 @@
 
 ## Вимоги до методів (відображення у class diagram)
 
-- Мінімум 1 метод позначений `<<final>>` (наприклад, `calculateTotal()` у `Rental`).
-- Мінімум 1 метод перевизначений `<<override>>` (наприклад, реалізація контракту `IVehicleStatus` у класах ролей).
-- Мінімум 1 метод перевантажений `<<overload>>` (наприклад, `bookVehicle(vehicleId)` і `bookVehicle(vehicleId, timeSlot)` у `Renter` або еквівалент).
+- Мінімум 1 метод позначений `«final»` (наприклад, `calculateTotal()` у `Rental`).
+- Мінімум 1 метод перевизначений `«override»` (наприклад, реалізація контракту `IVehicleStatus` у класах ролей).
+- Мінімум 1 метод перевантажений `«overload»` (наприклад, `bookVehicle(vehicleId)` і `bookVehicle(vehicleId, timeSlot)` у `Renter` або еквівалент).
 
 ## Стани системи (для state diagram)
 

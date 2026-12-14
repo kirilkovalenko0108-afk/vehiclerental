@@ -1,4 +1,4 @@
-﻿# Quickstart: Генерація та перевірка UML-артефактів (001-uml-domain-spec)
+# Quickstart: Генерація та перевірка UML-артефактів (001-uml-domain-spec)
 
 **Мета**: підготувати і перевірити 5 артефактів предметної області без реалізації коду.
 
@@ -28,7 +28,7 @@ Get-ChildItem docs -File | Select-Object Name
 
 # 2) Швидка перевірка ключових назв у текстових UML-файлах
 Select-String -Path docs\usecase.puml -Pattern "Орендар","Оператор","Технік"
-Select-String -Path docs\class.mmd -Pattern "RentalParticipant","IVehicleStatus","GeolocationService","TripSession","<<final>>","<<override>>","<<overload>>"
+Select-String -Path docs\class.mmd -Pattern "RentalParticipant","IVehicleStatus","GeolocationService","TripSession","«final»","«override»","«overload»"
 Select-String -Path docs\sequence.mmd -Pattern "Renter","Operator","Rental","TripSession","GeolocationService","Invoice"
 Select-String -Path docs\state.mmd -Pattern "\[\*\]","Заброньований","В оренді","Несправний","Рахунок"
 
@@ -50,3 +50,17 @@ Test-Path docs\crc.xlsx
 - Усі 5 артефактів присутні у `docs/`.
 - Артефакти узгоджені між собою і відповідають специфікації.
 - Зафіксовано відсутність критичних пропусків перед переходом до `/speckit.tasks`.
+
+## Статус інструментів (перевірка T002)
+
+Перевірено 2026-12-14 у поточному середовищі:
+
+| Інструмент | Призначення | Статус |
+|---|---|---|
+| PlantUML (`plantuml`) | рендеринг `docs/usecase.puml` | не встановлено |
+| Mermaid CLI (`mmdc`) | рендеринг `docs/*.mmd` | не встановлено |
+| Python + `openpyxl` | генерація `docs/crc.xlsx` | встановлено (`openpyxl 3.1.5`) |
+
+Висновок: XLSX генерується локально; для `.puml`/`.mmd` виконується ручна
+синтаксична перевірка за контрактом (інструменти рендерингу за потреби можна
+встановити окремо).

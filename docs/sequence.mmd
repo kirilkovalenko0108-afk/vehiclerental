@@ -1,0 +1,37 @@
+sequenceDiagram
+    %% Діаграма послідовності: наскрізний сценарій оренди (UC1 -> UC2 -> UC4)
+    actor Renter as Орендар (Renter)
+    actor Operator as Оператор (Operator)
+    participant Rental as Оренда (Rental)
+    participant Vehicle as Транспорт (Vehicle)
+    participant Geo as Сервіс геолокації (GeolocationService)
+    participant Trip as Сеанс поїздки (TripSession)
+    participant Invoice as Рахунок (Invoice)
+
+    %% UC1: Орендар бронює транспорт на мапі (Renter.bookVehicle)
+    Renter->>Vehicle: isAvailable()
+    Vehicle-->>Renter: true
+    Renter->>Rental: new Rental(rentalId, renter, vehicle)
+    Rental-->>Renter: бронювання створено
+
+    %% UC2: Оператор підтверджує оренду й розблоковує транспорт
+    Operator->>Rental: confirm()
+    Operator->>Vehicle: unlock()
+    Operator->>Rental: start(geolocationService)
+    Rental->>Geo: locateVehicle(vehicleId)
+    Geo-->>Rental: координати старту
+    Rental->>Trip: new TripSession(sessionId)
+    Rental->>Trip: start(startLocation)
+    Rental->>Geo: trackTrip(sessionId)
+    Note over Renter,Trip: Активна поїздка
+
+    %% UC4: Орендар завершує оренду й отримує рахунок (Renter.endRental)
+    Renter->>Rental: finish(geolocationService)
+    Rental->>Geo: locateVehicle(vehicleId)
+    Geo-->>Rental: координати фінішу
+    Rental->>Trip: finish(endLocation)
+    Rental->>Trip: getDurationMinutes()
+    Trip-->>Rental: тривалість поїздки
+    Rental->>Rental: calculateTotal()
+    Rental->>Invoice: new Invoice(invoiceId, amount)
+    Rental-->>Renter: рахунок (Invoice)

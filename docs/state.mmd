@@ -1,0 +1,23 @@
+stateDiagram-v2
+    %% Діаграма станів системи загалом: життєвий цикл транспортної одиниці/оренди
+    state "Доступний" as Available
+    state "Заброньований" as Booked
+    state "Підтверджений" as Confirmed
+    state "В оренді" as InRental
+    state "Завершується" as Finishing
+    state "Рахунок сформовано" as Invoiced
+    state "Несправний" as Faulty
+    state "Виведений з обігу" as Decommissioned
+
+    [*] --> Available
+    Available --> Booked : Орендар бронює на мапі
+    Booked --> Confirmed : Оператор підтверджує
+    Confirmed --> InRental : Оператор розблоковує
+    InRental --> Finishing : Орендар завершує
+    Finishing --> Invoiced : Система формує рахунок
+    Invoiced --> Available : Повернення в доступний пул
+    Available --> Faulty : Технік реєструє несправність
+    Booked --> Faulty : Технік реєструє несправність
+    Confirmed --> Faulty : Технік реєструє несправність
+    Faulty --> Decommissioned : Технік виводить з обігу
+    Decommissioned --> [*]

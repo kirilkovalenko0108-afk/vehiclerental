@@ -1,0 +1,21 @@
+@startuml
+' Діаграма варіантів використання: служба прокату самокатів і велосипедів
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Орендар" as Renter
+actor "Оператор" as Operator
+actor "Технік" as Technician
+
+rectangle "Служба прокату самокатів і велосипедів" {
+  usecase "UC1: Бронювання самоката або велосипеда на мапі" as UC1
+  usecase "UC2: Підтвердження оренди й розблокування транспорту" as UC2
+  usecase "UC3: Реєстрація несправності та виведення одиниці з обігу" as UC3
+  usecase "UC4: Завершення оренди й отримання рахунку" as UC4
+}
+
+Renter --> UC1
+Operator --> UC2
+Technician --> UC3
+Renter --> UC4
+@enduml
