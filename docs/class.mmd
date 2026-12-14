@@ -52,6 +52,7 @@ classDiagram
             -renter Renter
             -vehicle Vehicle
             -tripSession TripSession
+            -tripSessions List~TripSessionRecord~ «final»
             -tripSessionStorage TripSessionStorage «final»
             +Rental(rentalId, renter, vehicle, tripSessionStorage) «@Inject»
             +readTripSessions() List~TripSessionRecord~
@@ -61,6 +62,7 @@ classDiagram
             +start(geolocationService) void
             +finish(geolocationService) Invoice
             +calculateTotal() double «final»
+            -synchronizeTripSessions() void
         }
         class TripSession {
             -sessionId String

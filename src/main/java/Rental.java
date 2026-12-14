@@ -1,6 +1,7 @@
 import com.google.inject.assistedinject.Assisted;
 import jakarta.inject.Inject;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Rental {
@@ -10,6 +11,7 @@ public class Rental {
     private TripSession tripSession;
     private String state;
     private final TripSessionStorage tripSessionStorage;
+    private final List<TripSessionRecord> tripSessions;
 
     public static final double RATE_PER_MINUTE = 2.0;
 
@@ -32,6 +34,8 @@ public class Rental {
         this.renter = renter;
         this.vehicle = vehicle;
         this.tripSessionStorage = tripSessionStorage;
+        this.tripSessions = new ArrayList<>();
+        synchronizeTripSessions();
         this.state = "створено";
         this.tripSession = new TripSession("TS-" + rentalId);
         System.out.println("Оренду створено: " + rentalId + " для орендаря " + renter.getName() + " і транспорту " + vehicle.getVehicleId() + ". Стан: " + state + ".");
@@ -112,7 +116,14 @@ public class Rental {
     }
 
     public List<TripSessionRecord> readTripSessions() {
-        return tripSessionStorage.readTripSessions();
+        synchronizeTripSessions();
+        return List.copyOf(tripSessions);
+    }
+
+    private void synchronizeTripSessions() {
+        List<TripSessionRecord> storedSessions = tripSessionStorage.readTripSessions();
+        tripSessions.clear();
+        tripSessions.addAll(storedSessions);
     }
 
     // Правила предметної області для даних сеансу: sessionId обов'язковий,
@@ -136,13 +147,15 @@ public class Rental {
             return invalid;
         }
         try {
-            if (tripSessionStorage.readTripSessions().stream()
+            synchronizeTripSessions();
+            if (tripSessions.stream()
                     .anyMatch(existing -> existing.sessionId().equals(session.getSessionId()))) {
                 return OperationResult.invalid("Сеанс з ідентифікатором \"" + session.getSessionId() + "\" уже існує.");
             }
             if (!tripSessionStorage.saveTripSession(session)) {
                 return OperationResult.invalid("Сеанс з ідентифікатором \"" + session.getSessionId() + "\" уже існує.");
             }
+            synchronizeTripSessions();
             return OperationResult.success("Сеанс успішно додано.");
         } catch (IllegalStateException exception) {
             return OperationResult.storageError("Не вдалося додати сеанс: " + exception.getMessage());
@@ -162,13 +175,14 @@ public class Rental {
             return invalid;
         }
         try {
-            List<TripSessionRecord> sessions = tripSessionStorage.readTripSessions();
-            if (sessions.stream().noneMatch(existing -> existing.sessionId().equals(sessionId))) {
+            synchronizeTripSessions();
+            if (tripSessions.stream().noneMatch(existing -> existing.sessionId().equals(sessionId))) {
                 return OperationResult.notFound("Сеанс не знайдено.");
             }
             if (!tripSessionStorage.updateTripSession(sessionId, session)) {
                 return OperationResult.conflict("Не вдалося виправити сеанс через конфлікт ідентифікаторів.");
             }
+            synchronizeTripSessions();
             return OperationResult.success("Сеанс успішно виправлено.");
         } catch (IllegalStateException exception) {
             return OperationResult.storageError("Не вдалося виправити сеанс: " + exception.getMessage());
@@ -180,13 +194,15 @@ public class Rental {
             return OperationResult.invalid("Ідентифікатор сеансу є обов'язковим.");
         }
         try {
-            if (tripSessionStorage.readTripSessions().stream()
+            synchronizeTripSessions();
+            if (tripSessions.stream()
                     .noneMatch(existing -> existing.sessionId().equals(sessionId))) {
                 return OperationResult.notFound("Сеанс не знайдено.");
             }
             if (!tripSessionStorage.deleteTripSession(sessionId)) {
                 return OperationResult.notFound("Сеанс не знайдено.");
             }
+            synchronizeTripSessions();
             return OperationResult.success("Сеанс успішно видалено.");
         } catch (IllegalStateException exception) {
             return OperationResult.storageError("Не вдалося видалити сеанс: " + exception.getMessage());
