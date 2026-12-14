@@ -1,13 +1,21 @@
+import com.google.inject.assistedinject.Assisted;
+import jakarta.inject.Inject;
+
 public class Rental {
     private String rentalId;
     private Renter renter;
     private Vehicle vehicle;
     private TripSession tripSession;
     private String state;
+    private final TripSessionStorage tripSessionStorage;
 
     public static final double RATE_PER_MINUTE = 2.0;
 
-    public Rental(String rentalId, Renter renter, Vehicle vehicle) {
+    @Inject
+    public Rental(@Assisted String rentalId,
+                  @Assisted Renter renter,
+                  @Assisted Vehicle vehicle,
+                  TripSessionStorage tripSessionStorage) {
         validateRequired(rentalId, "Ідентифікатор оренди");
         if (renter == null) {
             throwInvalid("Орендар не може бути порожнім.");
@@ -15,9 +23,13 @@ public class Rental {
         if (vehicle == null) {
             throwInvalid("Транспорт не може бути порожнім.");
         }
+        if (tripSessionStorage == null) {
+            throwInvalid("Сервіс збереження сеансів не може бути порожнім.");
+        }
         this.rentalId = rentalId;
         this.renter = renter;
         this.vehicle = vehicle;
+        this.tripSessionStorage = tripSessionStorage;
         this.state = "створено";
         this.tripSession = new TripSession("TS-" + rentalId);
         System.out.println("Оренду створено: " + rentalId + " для орендаря " + renter.getName() + " і транспорту " + vehicle.getVehicleId() + ". Стан: " + state + ".");
@@ -71,6 +83,7 @@ public class Rental {
         }
 
         tripSession.finish(endLocation);
+        tripSessionStorage.saveTripSession(tripSession);
         double amount = calculateTotal();
         Invoice invoice = new Invoice("INV-" + rentalId, amount);
         if (faulty) {

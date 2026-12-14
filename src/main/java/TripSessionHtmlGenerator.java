@@ -1,0 +1,49 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class TripSessionHtmlGenerator {
+    private final TripSessionStorage storage;
+
+    public TripSessionHtmlGenerator(TripSessionStorage storage) {
+        this.storage = storage;
+    }
+
+    public void generate() {
+        List<TripSessionRecord> records = storage.readTripSessions();
+        StringBuilder html = new StringBuilder();
+        html.append("<!doctype html><html lang=\"uk\"><head><meta charset=\"UTF-8\">")
+                .append("<title>Сеанси прокату</title></head><body>")
+                .append("<h1>Збережені сеанси прокату</h1>")
+                .append("<table border=\"1\"><thead><tr>")
+                .append("<th>sessionId</th><th>startLocation</th><th>endLocation</th>")
+                .append("<th>durationMinutes</th></tr></thead><tbody>");
+        if (records.isEmpty()) {
+            html.append("<tr><td colspan=\"4\">Немає збережених сеансів</td></tr>");
+        } else {
+            for (TripSessionRecord record : records) {
+                html.append("<tr>")
+                        .append("<td>").append(escape(record.sessionId())).append("</td>")
+                        .append("<td>").append(escape(record.startLocation())).append("</td>")
+                        .append("<td>").append(escape(record.endLocation())).append("</td>")
+                        .append("<td>").append(record.durationMinutes()).append("</td>")
+                        .append("</tr>");
+            }
+        }
+        html.append("</tbody></table></body></html>");
+        try {
+            Files.createDirectories(Path.of("target"));
+            Files.writeString(Path.of("target/index.html"), html, StandardCharsets.UTF_8);
+        } catch (Exception exception) {
+            throw new IllegalStateException("Не вдалося сформувати target/index.html.", exception);
+        }
+    }
+
+    private String escape(String value) {
+        return value == null ? "" : value
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+    }
+}

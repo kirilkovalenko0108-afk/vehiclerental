@@ -8,22 +8,22 @@ public class Renter extends RentalParticipant implements IVehicleStatus {
         System.out.println("Орендар створений: " + contactInfo() + ", спосіб оплати: " + paymentMethod + ".");
     }
 
-    public Rental bookVehicle(Vehicle vehicle) {
+    public Rental bookVehicle(Vehicle vehicle, RentalFactory rentalFactory) {
         System.out.println("Орендар " + name + " намагається забронювати транспорт " + vehicle.getVehicleId() + " (без часових параметрів).");
         if (!vehicle.isAvailable()) {
             System.out.println("Відмова: транспорт " + vehicle.getVehicleId() + " недоступний. Запропонуйте інший транспорт.");
             return null;
         }
         vehicle.book();
-        Rental rental = new Rental("RNT-" + vehicle.getVehicleId() + "-001", this, vehicle);
+        Rental rental = rentalFactory.create("RNT-" + vehicle.getVehicleId() + "-001", this, vehicle);
         System.out.println("Бронювання створено: " + rental.getRentalId() + ".");
         return rental;
     }
 
-    public Rental bookVehicle(Vehicle vehicle, String timeSlot) {
+    public Rental bookVehicle(Vehicle vehicle, String timeSlot, RentalFactory rentalFactory) {
         String slot = (timeSlot == null || timeSlot.trim().isEmpty()) ? "найближчий доступний слот" : timeSlot;
         System.out.println("Орендар " + name + " бронює транспорт " + vehicle.getVehicleId() + " на час: " + slot + ".");
-        return bookVehicle(vehicle);
+        return bookVehicle(vehicle, rentalFactory);
     }
 
     // Сервіс геолокації передається параметром (залежність), а не зберігається в оренді

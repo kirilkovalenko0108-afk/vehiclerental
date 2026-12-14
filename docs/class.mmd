@@ -19,8 +19,8 @@ classDiagram
     class Renter {
         -paymentMethod String
         +Renter(id, name, paymentMethod)
-        +bookVehicle(vehicle) Rental
-        +bookVehicle(vehicle, timeSlot) Rental «overload»
+        +bookVehicle(vehicle, rentalFactory) Rental
+        +bookVehicle(vehicle, timeSlot, rentalFactory) Rental «overload»
         +endRental(rental, geolocationService) Invoice
         +contactInfo() String «override»
         +getStatus() String «override»
@@ -73,8 +73,9 @@ classDiagram
         -vehicle Vehicle
         -tripSession TripSession
         -state String
+        -tripSessionStorage TripSessionStorage «final»
         +RATE_PER_MINUTE double$
-        +Rental(rentalId, renter, vehicle)
+        +Rental(rentalId, renter, vehicle, tripSessionStorage) «@Inject»
         +confirm() void
         +start(geolocationService) void
         +finish(geolocationService) Invoice
@@ -122,6 +123,41 @@ classDiagram
         +main(args) void$
     }
 
+    class TripSessionStorage {
+        <<interface>>
+        +saveTripSession(session) void
+        +readTripSessions() List
+    }
+
+    class SQLiteTripSessionStorage {
+        -connection Connection
+        +SQLiteTripSessionStorage(connection)
+        +saveTripSession(session) void
+        +readTripSessions() List
+    }
+
+    class RentalFactory {
+        <<interface>>
+        +create(rentalId, renter, vehicle) Rental
+    }
+
+    class TripSessionRecord {
+        <<record>>
+        +sessionId String
+        +startLocation String
+        +endLocation String
+        +durationMinutes int
+    }
+    class RentalPersistenceModule {
+        #configure() void
+        ~provideConnection() Connection «@Provides @Singleton»
+    }
+
+    class TripSessionHtmlGenerator {
+        -storage TripSessionStorage
+        +generate() void
+    }
+
     %% Наслідування (генералізація)
     RentalParticipant <|-- Renter
     RentalParticipant <|-- Operator
@@ -131,6 +167,19 @@ classDiagram
     IVehicleStatus <|.. Renter
     IVehicleStatus <|.. Operator
     IVehicleStatus <|.. Technician
+    TripSessionStorage <|.. SQLiteTripSessionStorage
+
+    %% Google Guice
+    class AbstractModule
+    AbstractModule <|-- RentalPersistenceModule
+    RentalPersistenceModule ..> TripSessionStorage : прив'язує інтерфейс
+    RentalPersistenceModule ..> SQLiteTripSessionStorage : до реалізації
+    RentalPersistenceModule ..> Connection : надає з'єднання SQLite
+    RentalPersistenceModule ..> RentalFactory : FactoryModuleBuilder
+    RentalDemo ..> Injector : створює Guice Injector
+    RentalDemo ..> RentalFactory : injector.getInstance(...)
+    RentalFactory ..> Rental : створює AssistedInject об'єкт
+    Rental --> TripSessionStorage : final-поле через конструктор
 
     %% Залежність: Rental отримує сервіс геолокації як параметр методів start/finish
     Rental ..> GeolocationService : використовує
@@ -148,6 +197,11 @@ classDiagram
     Renter ..> GeolocationService : передає для завершення
     Renter ..> Rental : створює / завершує
     Renter ..> Invoice : отримує
+    Renter ..> RentalFactory : створює оренду через фабрику
+    TripSessionStorage ..> TripSessionRecord : повертає записи
+    SQLiteTripSessionStorage ..> TripSessionRecord : створює
+    TripSessionHtmlGenerator --> TripSessionStorage : читає дані
+    RentalDemo ..> TripSessionHtmlGenerator : формує сторінку
     Operator ..> Rental : підтверджує
     Operator ..> Vehicle : розблоковує
     Technician ..> Vehicle : обслуговує

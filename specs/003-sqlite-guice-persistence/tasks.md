@@ -8,13 +8,13 @@
 
 **Purpose**: Перетворити поточний проєкт на Maven-проєкт без втрати класів предметної області.
 
-- [ ] T001 Створити стандартну Maven-структуру `src/main/java/` і `target/` у корені проєкту
-- [ ] T002 Перемістити наявні Java-класи з `src/*.java` у `src/main/java/` з головним класом `RentalDemo.java`
-- [ ] T003 Створити root `pom.xml` з координатами артефакту `vehiclerental`, JDK 21, Google Guice 7 і sqlite-jdbc
-- [ ] T004 Додати у `pom.xml` залежність `guice-assistedinject`
-- [ ] T005 Налаштувати exec entry point Maven для запуску класу `RentalDemo` у `pom.xml`
-- [ ] T006 Оновити README.md у корені описом Maven-збірки, запуску і шляхів `target/vehiclerental.db`, `target/index.html`
-- [ ] T007 Додати рядок `target/` до root `.gitignore`
+- [X] T001 Створити стандартну Maven-структуру `src/main/java/` і `target/` у корені проєкту
+- [X] T002 Перемістити наявні Java-класи з `src/*.java` у `src/main/java/` з головним класом `RentalDemo.java`
+- [X] T003 Створити root `pom.xml` з координатами артефакту `vehiclerental`, JDK 21, Google Guice 7 і sqlite-jdbc
+- [X] T004 Додати у `pom.xml` залежність `guice-assistedinject`
+- [X] T005 Налаштувати exec entry point Maven для запуску класу `RentalDemo` у `pom.xml`
+- [X] T006 Оновити README.md у корені описом Maven-збірки, запуску і шляхів `target/vehiclerental.db`, `target/index.html`
+- [X] T007 Додати рядок `target/` до root `.gitignore`
 
 ---
 
@@ -24,14 +24,14 @@
 
 **⚠️ CRITICAL**: Жодна user story не починається до завершення цієї фази.
 
-- [ ] T008 Створити інтерфейс предметної області `TripSessionStorage` у `src/main/java/TripSessionStorage.java`
-- [ ] T009 Створити клас запису читання `TripSessionRecord` у `src/main/java/TripSessionRecord.java`
-- [ ] T010 Створити реалізацію `SQLiteTripSessionStorage` у `src/main/java/SQLiteTripSessionStorage.java` і перенести всі SQL-команди лише сюди
-- [ ] T011 Додати в `SQLiteTripSessionStorage` створення таблиці `trip_sessions` у `target/vehiclerental.db`
-- [ ] T012 Створити модуль Guice `RentalPersistenceModule` у `src/main/java/RentalPersistenceModule.java`, що успадковує `AbstractModule`
-- [ ] T013 Налаштувати в `RentalPersistenceModule` прив'язку `TripSessionStorage` до `SQLiteTripSessionStorage` і надання JDBC `Connection`
-- [ ] T014 Створити AssistedInject-фабрику `RentalFactory` у `src/main/java/RentalFactory.java`
-- [ ] T015 Налаштувати в `RentalPersistenceModule` `FactoryModuleBuilder` для `RentalFactory`
+- [X] T008 Створити інтерфейс предметної області `TripSessionStorage` у `src/main/java/TripSessionStorage.java`
+- [X] T009 Створити клас запису читання `TripSessionRecord` у `src/main/java/TripSessionRecord.java`
+- [X] T010 Створити реалізацію `SQLiteTripSessionStorage` у `src/main/java/SQLiteTripSessionStorage.java` і перенести всі SQL-команди лише сюди
+- [X] T011 Додати в `SQLiteTripSessionStorage` створення таблиці `trip_sessions` у `target/vehiclerental.db`
+- [X] T012 Створити модуль Guice `RentalPersistenceModule` у `src/main/java/RentalPersistenceModule.java`, що успадковує `AbstractModule`
+- [X] T013 Налаштувати в `RentalPersistenceModule` прив'язку `TripSessionStorage` до `SQLiteTripSessionStorage` і надання JDBC `Connection`
+- [X] T014 Створити AssistedInject-фабрику `RentalFactory` у `src/main/java/RentalFactory.java`
+- [X] T015 Налаштувати в `RentalPersistenceModule` `FactoryModuleBuilder` для `RentalFactory`
 
 **Checkpoint**: Фундамент готовий — усі story-фази можуть використовувати спільну БД і Guice-модуль.
 
@@ -43,15 +43,15 @@
 
 **Independent Test**: Запустити успішний сценарій оренди, завершити один сеанс і перевірити не менше одного нового рядка у `target/vehiclerental.db` після повторного запуску.
 
-- [ ] T016 [P] [US1] Додати у конструктор `Rental` у `src/main/java/Rental.java` `@Assisted` параметри предметної області `rentalId`, `renter`, `vehicle` і конструкторний `final TripSessionStorage`
-- [ ] T017 [US1] Залишити створення частини композиції у конструкторі `Rental`: `this.tripSession = new TripSession("TS-" + rentalId)`
-- [ ] T018 [US1] Викликати `saveTripSession(tripSession)` у відповідному місці завершення `src/main/java/Rental.java`
-- [ ] T019 [US1] Додати метод предметної області збереження до `TripSessionStorage` у `src/main/java/TripSessionStorage.java`
-- [ ] T020 [US1] Реалізувати insert SQL і параметризоване збереження атрибутів у `src/main/java/SQLiteTripSessionStorage.java`
-- [ ] T021 [US1] Замінити всі створення `Rental` у `Renter.bookVehicle(...)` у `src/main/java/Renter.java` на виклик `RentalFactory.create(...)`
-- [ ] T022 [US1] Створити Injector у `src/main/java/RentalDemo.java` через `Guice.createInjector(new RentalPersistenceModule())`
-- [ ] T023 [US1] Отримати `RentalFactory` викликом `injector.getInstance(RentalFactory.class)` у `src/main/java/RentalDemo.java`
-- [ ] T024 [P] [US1] Передати готову фабрику в сценарії бронювання у `src/main/java/Renter.java` або в узгоджений entry-point потік, без Service Locator
+- [X] T016 [P] [US1] Додати у конструктор `Rental` у `src/main/java/Rental.java` `@Assisted` параметри предметної області `rentalId`, `renter`, `vehicle` і конструкторний `final TripSessionStorage`
+- [X] T017 [US1] Залишити створення частини композиції у конструкторі `Rental`: `this.tripSession = new TripSession("TS-" + rentalId)`
+- [X] T018 [US1] Викликати `saveTripSession(tripSession)` у відповідному місці завершення `src/main/java/Rental.java`
+- [X] T019 [US1] Додати метод предметної області збереження до `TripSessionStorage` у `src/main/java/TripSessionStorage.java`
+- [X] T020 [US1] Реалізувати insert SQL і параметризоване збереження атрибутів у `src/main/java/SQLiteTripSessionStorage.java`
+- [X] T021 [US1] Замінити всі створення `Rental` у `Renter.bookVehicle(...)` у `src/main/java/Renter.java` на виклик `RentalFactory.create(...)`
+- [X] T022 [US1] Створити Injector у `src/main/java/RentalDemo.java` через `Guice.createInjector(new RentalPersistenceModule())`
+- [X] T023 [US1] Отримати `RentalFactory` викликом `injector.getInstance(RentalFactory.class)` у `src/main/java/RentalDemo.java`
+- [X] T024 [P] [US1] Передати готову фабрику в сценарії бронювання у `src/main/java/Renter.java` або в узгоджений entry-point потік, без Service Locator
 
 **Checkpoint**: US1 MVP самостійно створює Rental через Guice, зберігає кожне завершення і залишає попередні записи.
 
@@ -63,11 +63,11 @@
 
 **Independent Test**: Виконати сценарії, відкрити `target/index.html` і узгодити кількість рядків із записами БД, включно з порожнім станом.
 
-- [ ] T025 [P] [US2] Реалізувати `readTripSessions()` у `src/main/java/SQLiteTripSessionStorage.java`
-- [ ] T026 [P] [US2] Створити `TripSessionHtmlGenerator` у `src/main/java/TripSessionHtmlGenerator.java`
-- [ ] T027 [US2] Додати до генератора таблицю з колонками sessionId, startLocation, endLocation і durationMinutes у `src/main/java/TripSessionHtmlGenerator.java`
-- [ ] T028 [US2] Додати у генератор створення порожнього стану без помилкового рядка у `src/main/java/TripSessionHtmlGenerator.java`
-- [ ] T029 [US2] Викликати генерацію `target/index.html` після завершення сценаріїв у `src/main/java/RentalDemo.java`
+- [X] T025 [P] [US2] Реалізувати `readTripSessions()` у `src/main/java/SQLiteTripSessionStorage.java`
+- [X] T026 [P] [US2] Створити `TripSessionHtmlGenerator` у `src/main/java/TripSessionHtmlGenerator.java`
+- [X] T027 [US2] Додати до генератора таблицю з колонками sessionId, startLocation, endLocation і durationMinutes у `src/main/java/TripSessionHtmlGenerator.java`
+- [X] T028 [US2] Додати у генератор створення порожнього стану без помилкового рядка у `src/main/java/TripSessionHtmlGenerator.java`
+- [X] T029 [US2] Викликати генерацію `target/index.html` після завершення сценаріїв у `src/main/java/RentalDemo.java`
 
 **Checkpoint**: US1 і US2 працюють разом, а локальна сторінка показує накопичені записи БД.
 
@@ -79,10 +79,10 @@
 
 **Independent Test**: Виконати Maven-команди з README на чистому каталозі і підтвердити консольний сценарій, БД і HTML-артефакт.
 
-- [ ] T030 [P] [US3] Перевірити незмінені сценарії UC1/UC2/UC3/UC4 і fallback-повідомлення в `src/main/java/RentalDemo.java`
-- [ ] T031 [P] [US3] Перевірити, що ніяких SQL-команд не має поза сервісами збереження в `src/main/java/`
-- [ ] T032 [US3] Виконати Maven clean/compile/run згідно з `specs/003-sqlite-guice-persistence/quickstart.md`
-- [ ] T033 [US3] Зафіксувати точні команди Maven і шлях до HTML у кореневому `README.md`
+- [X] T030 [P] [US3] Перевірити незмінені сценарії UC1/UC2/UC3/UC4 і fallback-повідомлення в `src/main/java/RentalDemo.java`
+- [X] T031 [P] [US3] Перевірити, що ніяких SQL-команд не має поза сервісами збереження в `src/main/java/`
+- [X] T032 [US3] Виконати Maven clean/compile/run згідно з `specs/003-sqlite-guice-persistence/quickstart.md`
+- [X] T033 [US3] Зафіксувати точні команди Maven і шлях до HTML у кореневому `README.md`
 
 **Checkpoint**: Усі три user stories завершені, наявні сценарії збережені без змін.
 
@@ -92,12 +92,12 @@
 
 **Purpose**: Завершити документацію Google Guice та перехресні вимоги.
 
-- [ ] T034 Оновити `docs/class.mmd`, додавши `RentalPersistenceModule`, прив'язку, Injector, `RentalFactory` і Constructor Injection
-- [ ] T035 Оновити `docs/sequence.mmd`, показавши створення Injector, модуль, фабрику, Rental, збереження і читання
-- [ ] T036 Перевірити у `docs/class.mmd`, що композиція `Rental *-- TripSession` залишена та не втрачена
-- [ ] T037 Перевірити, що наявні класи предметної області не залежать від конкретної реалізації SQLite у `src/main/java/`
-- [ ] T038 Запустити повний quickstart-прохід з `specs/003-sqlite-guice-persistence/quickstart.md`
-- [ ] T039 Перевірити консистентність root README, UML і `.specify/memory/constitution.md`
+- [X] T034 Оновити `docs/class.mmd`, додавши `RentalPersistenceModule`, прив'язку, Injector, `RentalFactory` і Constructor Injection
+- [X] T035 Оновити `docs/sequence.mmd`, показавши створення Injector, модуль, фабрику, Rental, збереження і читання
+- [X] T036 Перевірити у `docs/class.mmd`, що композиція `Rental *-- TripSession` залишена та не втрачена
+- [X] T037 Перевірити, що наявні класи предметної області не залежать від конкретної реалізації SQLite у `src/main/java/`
+- [X] T038 Запустити повний quickstart-прохід з `specs/003-sqlite-guice-persistence/quickstart.md`
+- [X] T039 Перевірити консистентність root README, UML і `.specify/memory/constitution.md`
 
 ---
 

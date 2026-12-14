@@ -1,14 +1,36 @@
 sequenceDiagram
-    %% Діаграма послідовності: наскрізний сценарій оренди (UC1 -> UC2 -> UC4) + UC3
+    %% Діаграма послідовності: Google Guice (DIP) + наскрізний сценарій оренди (UC1 -> UC2 -> UC4) + UC3
+    participant Demo as RentalDemo
+    participant Module as RentalPersistenceModule
+    participant Guice as Injector
+    participant Factory as RentalFactory
     actor Renter as Орендар (Renter)
     actor Operator as Оператор (Operator)
     actor Technician as Технік (Technician)
     participant Rental as Оренда (Rental)
+    participant Storage as SQLiteTripSessionStorage (TripSessionStorage)
+    participant DB as SQLite target/vehiclerental.db
     participant Vehicle as Транспорт (Vehicle)
     participant Geo as Сервіс геолокації (GeolocationService)
     participant Trip as Сеанс поїздки (TripSession)
     participant Invoice as Рахунок (Invoice)
     participant Defect as Звіт про дефект (DefectReport)
+    participant HTML as TripSessionHtmlGenerator
+
+    %% Налаштування контейнера Google Guice
+    Demo->>Module: new RentalPersistenceModule()
+    Demo->>Guice: Guice.createInjector(module)
+    Guice->>Module: configure()
+    Module->>Guice: bind(TripSessionStorage).to(SQLiteTripSessionStorage)
+    Module->>Guice: install(FactoryModuleBuilder.build(RentalFactory))
+    Demo->>Guice: getInstance(RentalFactory.class)
+    Guice-->>Demo: RentalFactory
+    Demo->>Guice: getInstance(TripSessionStorage.class)
+    Guice->>Module: provideConnection()
+    Module->>DB: DriverManager.getConnection(jdbc:sqlite:target/vehiclerental.db)
+    Module-->>Guice: Connection (@Singleton)
+    Guice->>Storage: new SQLiteTripSessionStorage(connection)
+    Guice-->>Demo: TripSessionStorage (для генератора сторінки)
 
     %% UC1: Орендар бронює транспорт на мапі (Renter.bookVehicle)
     Renter->>Vehicle: isAvailable()
@@ -18,8 +40,12 @@ sequenceDiagram
     else Транспорт доступний
         Vehicle-->>Renter: true
         Renter->>Vehicle: book()
-        Renter->>Rental: new Rental(rentalId, renter, vehicle)
-        Rental->>Trip: new TripSession(sessionId)
+        Renter->>Factory: create(rentalId, renter, vehicle)
+        Factory->>Guice: потрібна реалізація TripSessionStorage
+        Guice->>Storage: new SQLiteTripSessionStorage(connection) - те саме @Singleton-з'єднання
+        Factory->>Rental: new Rental(rentalId, renter, vehicle, storage) через @Inject-конструктор
+        Note over Factory,Rental: Constructor Injection: storage записано у final-поле
+        Rental->>Trip: new TripSession("TS-" + rentalId)
         Rental-->>Renter: бронювання створено
     end
 
@@ -47,6 +73,8 @@ sequenceDiagram
         Geo-->>Rental: координати фінішу
     end
     Rental->>Trip: finish(endLocation)
+    Rental->>Storage: saveTripSession(tripSession)
+    Storage->>DB: INSERT INTO trip_sessions
     Rental->>Rental: calculateTotal()
     Rental->>Trip: getDurationMinutes()
     Trip-->>Rental: тривалість поїздки
@@ -60,13 +88,23 @@ sequenceDiagram
     Technician->>Defect: new DefectReport(reportId, vehicle, description)
     Technician->>Vehicle: markFaulty(description)
     Vehicle-->>Technician: стан "Несправний"
-    Note over Renter,Vehicle: Оренда завершується контрольовано: сеанс закривається, рахунок формується за наявними даними
+    Note over Renter,Vehicle: Оренда завершується контрольовано, транспорт не повертається в доступний пул
     Renter->>Rental: finish(geolocationService)
     Rental->>Trip: finish(endLocation)
+    Rental->>Storage: saveTripSession(tripSession)
+    Storage->>DB: INSERT INTO trip_sessions
     Rental->>Rental: calculateTotal()
     Rental->>Invoice: new Invoice(invoiceId, amount)
     Rental-->>Renter: рахунок (Invoice)
-    Note over Rental,Vehicle: Транспорт не повертається в доступний пул (стан "Несправний")
     Technician->>Technician: decommissionVehicle(vehicle)
     Technician->>Vehicle: decommission()
     Vehicle-->>Technician: стан "Виведений з обігу"
+
+    %% Формування вебсторінки з даних бази
+    Demo->>HTML: new TripSessionHtmlGenerator(storage)
+    Demo->>HTML: generate()
+    HTML->>Storage: readTripSessions()
+    Storage->>DB: SELECT ... FROM trip_sessions
+    DB-->>Storage: рядки таблиці
+    Storage-->>HTML: List of TripSessionRecord
+    HTML-->>Demo: target/index.html

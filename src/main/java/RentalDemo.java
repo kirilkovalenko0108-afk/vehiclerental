@@ -1,7 +1,14 @@
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+
 public class RentalDemo {
 
     public static void main(String[] args) {
         System.out.println("=== Демонстрація прототипу служби прокату транспорту ===");
+        Injector injector = Guice.createInjector(new RentalPersistenceModule());
+        RentalFactory rentalFactory = injector.getInstance(RentalFactory.class);
+        TripSessionStorage storage = injector.getInstance(TripSessionStorage.class);
+        TripSessionHtmlGenerator htmlGenerator = new TripSessionHtmlGenerator(storage);
 
         GeolocationService geoService = new GeolocationService();
         Renter renter = new Renter("U-001", "Іван Петренко", "Картка");
@@ -11,7 +18,7 @@ public class RentalDemo {
         System.out.println();
         System.out.println("--- UC1/UC2/UC4: Успішний сценарій оренди ---");
         Vehicle scooter = new Vehicle("V-001", "Електросамокат", "Київ, площа Перемоги");
-        Rental rental = renter.bookVehicle(scooter, "сьогодні 12:00-12:30");
+        Rental rental = renter.bookVehicle(scooter, "сьогодні 12:00-12:30", rentalFactory);
         if (rental != null) {
             operator.confirmRental(rental);
             operator.unlockVehicle(scooter);
@@ -45,7 +52,7 @@ public class RentalDemo {
             }
         };
         Vehicle scooter5 = new Vehicle("V-005", "Електросамокат", "Київ, Лук'янівка");
-        Rental geoFailRental = renter.bookVehicle(scooter5);
+        Rental geoFailRental = renter.bookVehicle(scooter5, rentalFactory);
         if (geoFailRental != null) {
             operator.confirmRental(geoFailRental);
             operator.unlockVehicle(scooter5);
@@ -58,7 +65,7 @@ public class RentalDemo {
         System.out.println("--- Граничний випадок: недоступний транспорт ---");
         Vehicle busyVehicle = new Vehicle("V-002", "Велосипед", "Київ, Поділ");
         busyVehicle.setStatus(Vehicle.STATUS_IN_RENTAL);
-        Rental failedRental = renter.bookVehicle(busyVehicle);
+        Rental failedRental = renter.bookVehicle(busyVehicle, rentalFactory);
         if (failedRental == null) {
             System.out.println("Результат: бронювання не створено, система запропонувала інший транспорт.");
         }
@@ -66,7 +73,7 @@ public class RentalDemo {
         System.out.println();
         System.out.println("--- Граничний випадок: відхилення бронювання оператором ---");
         Vehicle scooter2 = new Vehicle("V-003", "Електросамокат", "Київ, Оболонь");
-        Rental rejectedRental = renter.bookVehicle(scooter2);
+        Rental rejectedRental = renter.bookVehicle(scooter2, rentalFactory);
         if (rejectedRental != null) {
             System.out.println("Оператор перевіряє бронювання " + rejectedRental.getRentalId() + " і відхиляє його.");
             rejectedRental.reject();
@@ -76,7 +83,7 @@ public class RentalDemo {
         System.out.println();
         System.out.println("--- UC3: Дефект під час активної оренди та виведення з обігу ---");
         Vehicle scooter3 = new Vehicle("V-004", "Електросамокат", "Київ, Троєщина");
-        Rental activeRental = renter.bookVehicle(scooter3);
+        Rental activeRental = renter.bookVehicle(scooter3, rentalFactory);
         if (activeRental != null) {
             operator.confirmRental(activeRental);
             operator.unlockVehicle(scooter3);
@@ -110,5 +117,7 @@ public class RentalDemo {
 
         System.out.println();
         System.out.println("=== Демонстрацію завершено ===");
+        htmlGenerator.generate();
+        System.out.println("Збережені сеанси доступні у файлі: target/index.html");
     }
 }
