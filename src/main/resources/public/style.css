@@ -1,0 +1,153 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1f2933;
+    background: #f4f6f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.page-header {
+    padding: 1.5rem max(1rem, calc((100% - 1100px) / 2));
+    color: #ffffff;
+    background: #1f3a5f;
+}
+
+h1,
+h2 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.page-header h1 {
+    margin: 0;
+}
+
+.page-header p {
+    margin: 0.25rem 0 0;
+}
+
+main {
+    max-width: 1100px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+}
+
+.panel {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: #ffffff;
+    border: 1px solid #9aa5b1;
+}
+
+.panel h2 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(14rem, 2fr);
+    gap: 0.65rem 1rem;
+    align-items: center;
+}
+
+input {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.5rem;
+    color: #1f2933;
+    background: #ffffff;
+    border: 1px solid #9aa5b1;
+    border-radius: 0;
+    font: inherit;
+}
+
+.form-actions {
+    grid-column: 2;
+    display: flex;
+    gap: 0.5rem;
+}
+
+button {
+    min-height: 2.35rem;
+    padding: 0.4rem 0.75rem;
+    color: #ffffff;
+    background: #1f3a5f;
+    border: 1px solid #1f3a5f;
+    border-radius: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.secondary-button {
+    color: #1f2933;
+    background: #ffffff;
+    border-color: #9aa5b1;
+}
+
+.delete-button {
+    margin-left: 0.4rem;
+    color: #b42318;
+    background: #ffffff;
+    border-color: #b42318;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.55rem;
+    text-align: left;
+    border: 1px solid #9aa5b1;
+}
+
+th {
+    background: #dde3ea;
+}
+
+#empty-state {
+    margin-bottom: 0;
+}
+
+.notice {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border: 1px solid;
+}
+
+.notice.success {
+    color: #1e6b34;
+    background: #e6f4ea;
+    border-color: #1e6b34;
+}
+
+.notice.error {
+    color: #b42318;
+    background: #fdecea;
+    border-color: #b42318;
+}
+
+@media (max-width: 600px) {
+    form {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+
+    .form-actions {
+        grid-column: 1;
+        margin-top: 0.5rem;
+    }
+}

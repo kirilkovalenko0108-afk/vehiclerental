@@ -30,16 +30,19 @@ public class SQLiteTripSessionStorage implements TripSessionStorage {
     }
 
     @Override
-    public void saveTripSession(TripSession session) {
+    public boolean saveTripSession(TripSession session) {
         ensureSchema();
         String sql = "INSERT INTO trip_sessions " +
-                "(session_id, start_location, end_location, duration_minutes) VALUES (?, ?, ?, ?)";
+                "(session_id, start_location, end_location, duration_minutes) " +
+                "SELECT ?, ?, ?, ? WHERE NOT EXISTS " +
+                "(SELECT 1 FROM trip_sessions WHERE session_id = ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, session.getSessionId());
             statement.setString(2, valueOrUnknown(session.getStartLocation()));
             statement.setString(3, valueOrUnknown(session.getEndLocation()));
-            statement.setInt(4, session.getDurationMinutes());
-            statement.executeUpdate();
+            statement.setInt(4, session.durationValue());
+            statement.setString(5, session.getSessionId());
+            return statement.executeUpdate() == 1;
         } catch (Exception exception) {
             throw new IllegalStateException("Не вдалося зберегти сеанс у SQLite.", exception);
         }
@@ -63,6 +66,37 @@ public class SQLiteTripSessionStorage implements TripSessionStorage {
             return records;
         } catch (Exception exception) {
             throw new IllegalStateException("Не вдалося прочитати сеанси з SQLite.", exception);
+        }
+    }
+
+    @Override
+    public boolean updateTripSession(String sessionId, TripSession session) {
+        ensureSchema();
+        String sql = "UPDATE trip_sessions SET start_location = ?, end_location = ?, duration_minutes = ? " +
+                "WHERE session_id = ? AND NOT EXISTS " +
+                "(SELECT 1 FROM trip_sessions WHERE session_id = ? AND session_id <> ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, valueOrUnknown(session.getStartLocation()));
+            statement.setString(2, valueOrUnknown(session.getEndLocation()));
+            statement.setInt(3, session.durationValue());
+            statement.setString(4, sessionId);
+            statement.setString(5, session.getSessionId());
+            statement.setString(6, sessionId);
+            return statement.executeUpdate() == 1;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Не вдалося виправити сеанс у SQLite.", exception);
+        }
+    }
+
+    @Override
+    public boolean deleteTripSession(String sessionId) {
+        ensureSchema();
+        String sql = "DELETE FROM trip_sessions WHERE session_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, sessionId);
+            return statement.executeUpdate() == 1;
+        } catch (Exception exception) {
+            throw new IllegalStateException("Не вдалося видалити сеанс із SQLite.", exception);
         }
     }
 

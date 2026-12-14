@@ -1,6 +1,8 @@
 import com.google.inject.assistedinject.Assisted;
 import jakarta.inject.Inject;
 
+import java.util.List;
+
 public class Rental {
     private String rentalId;
     private Renter renter;
@@ -107,6 +109,88 @@ public class Rental {
         double total = minutes * RATE_PER_MINUTE;
         System.out.println("Розрахунок вартості оренди " + rentalId + ": " + minutes + " хв * " + RATE_PER_MINUTE + " грн/хв = " + total + " грн.");
         return total;
+    }
+
+    public List<TripSessionRecord> readTripSessions() {
+        return tripSessionStorage.readTripSessions();
+    }
+
+    // Правила предметної області для даних сеансу: sessionId обов'язковий,
+    // тривалість - ціле число, більше за нуль
+    private OperationResult validateSession(TripSession session) {
+        if (session == null) {
+            return OperationResult.invalid("Дані сеансу є обов'язковими.");
+        }
+        if (session.getSessionId() == null || session.getSessionId().trim().isEmpty()) {
+            return OperationResult.invalid("Ідентифікатор сеансу є обов'язковим.");
+        }
+        if (session.durationValue() <= 0) {
+            return OperationResult.invalid("Тривалість поїздки має бути цілим числом, більшим за нуль.");
+        }
+        return null;
+    }
+
+    public OperationResult addTripSession(TripSession session) {
+        OperationResult invalid = validateSession(session);
+        if (invalid != null) {
+            return invalid;
+        }
+        try {
+            if (tripSessionStorage.readTripSessions().stream()
+                    .anyMatch(existing -> existing.sessionId().equals(session.getSessionId()))) {
+                return OperationResult.invalid("Сеанс з ідентифікатором \"" + session.getSessionId() + "\" уже існує.");
+            }
+            if (!tripSessionStorage.saveTripSession(session)) {
+                return OperationResult.invalid("Сеанс з ідентифікатором \"" + session.getSessionId() + "\" уже існує.");
+            }
+            return OperationResult.success("Сеанс успішно додано.");
+        } catch (IllegalStateException exception) {
+            return OperationResult.storageError("Не вдалося додати сеанс: " + exception.getMessage());
+        }
+    }
+
+    public OperationResult updateTripSession(String sessionId, TripSession session) {
+        if (sessionId == null || sessionId.trim().isEmpty()) {
+            return OperationResult.invalid("Ідентифікатор сеансу є обов'язковим.");
+        }
+        if (session != null && session.getSessionId() != null && !session.getSessionId().trim().isEmpty()
+                && !sessionId.equals(session.getSessionId())) {
+            return OperationResult.conflict("Ідентифікатор сеансу змінювати заборонено.");
+        }
+        OperationResult invalid = validateSession(session);
+        if (invalid != null) {
+            return invalid;
+        }
+        try {
+            List<TripSessionRecord> sessions = tripSessionStorage.readTripSessions();
+            if (sessions.stream().noneMatch(existing -> existing.sessionId().equals(sessionId))) {
+                return OperationResult.notFound("Сеанс не знайдено.");
+            }
+            if (!tripSessionStorage.updateTripSession(sessionId, session)) {
+                return OperationResult.conflict("Не вдалося виправити сеанс через конфлікт ідентифікаторів.");
+            }
+            return OperationResult.success("Сеанс успішно виправлено.");
+        } catch (IllegalStateException exception) {
+            return OperationResult.storageError("Не вдалося виправити сеанс: " + exception.getMessage());
+        }
+    }
+
+    public OperationResult deleteTripSession(String sessionId) {
+        if (sessionId == null || sessionId.trim().isEmpty()) {
+            return OperationResult.invalid("Ідентифікатор сеансу є обов'язковим.");
+        }
+        try {
+            if (tripSessionStorage.readTripSessions().stream()
+                    .noneMatch(existing -> existing.sessionId().equals(sessionId))) {
+                return OperationResult.notFound("Сеанс не знайдено.");
+            }
+            if (!tripSessionStorage.deleteTripSession(sessionId)) {
+                return OperationResult.notFound("Сеанс не знайдено.");
+            }
+            return OperationResult.success("Сеанс успішно видалено.");
+        } catch (IllegalStateException exception) {
+            return OperationResult.storageError("Не вдалося видалити сеанс: " + exception.getMessage());
+        }
     }
 
     public void reject() {

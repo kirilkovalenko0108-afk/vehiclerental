@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сеанси прокату транспорту</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+</head>
+<body>
+<header class="page-header">
+    <h1>Служба прокату транспорту</h1>
+    <p>Перегляд і керування сеансами поїздок</p>
+</header>
+<main>
+    <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Додати сеанс</h2>
+        <form id="session-form">
+            <label for="session-id">Ідентифікатор сеансу</label>
+            <input id="session-id" name="sessionId">
+            <label for="start-location">Початкова локація</label>
+            <input id="start-location" name="startLocation">
+            <label for="end-location">Кінцева локація</label>
+            <input id="end-location" name="endLocation">
+            <label for="duration">Тривалість (хвилини)</label>
+            <input id="duration" name="durationMinutes" type="number">
+            <div class="form-actions">
+                <button id="submit-button" type="submit">Додати сеанс</button>
+                <button id="cancel-edit" class="secondary-button" type="button" hidden>Скасувати виправлення</button>
+            </div>
+        </form>
+    </section>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section class="panel" aria-labelledby="table-title">
+        <h2 id="table-title">Збережені сеанси</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Ідентифікатор</th>
+                    <th scope="col">Початкова локація</th>
+                    <th scope="col">Кінцева локація</th>
+                    <th scope="col">Тривалість, хв</th>
+                    <th scope="col">Дії</th>
+                </tr>
+                </thead>
+                <tbody id="sessions-body"></tbody>
+            </table>
+        </div>
+        <p id="empty-state">Збережених сеансів поки немає.</p>
+    </section>
+</main>
+</body>
+</html>

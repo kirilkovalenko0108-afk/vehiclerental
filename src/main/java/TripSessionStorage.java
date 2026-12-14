@@ -1,6 +1,8 @@
 import java.util.List;
 
 public interface TripSessionStorage {
-    void saveTripSession(TripSession session);
+    boolean saveTripSession(TripSession session);
     List<TripSessionRecord> readTripSessions();
+    boolean updateTripSession(String sessionId, TripSession session);
+    boolean deleteTripSession(String sessionId);
 }

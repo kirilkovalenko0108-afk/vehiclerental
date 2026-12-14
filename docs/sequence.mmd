@@ -1,110 +1,101 @@
 sequenceDiagram
-    %% Діаграма послідовності: Google Guice (DIP) + наскрізний сценарій оренди (UC1 -> UC2 -> UC4) + UC3
-    participant Demo as RentalDemo
-    participant Module as RentalPersistenceModule
-    participant Guice as Injector
-    participant Factory as RentalFactory
-    actor Renter as Орендар (Renter)
-    actor Operator as Оператор (Operator)
-    actor Technician as Технік (Technician)
-    participant Rental as Оренда (Rental)
-    participant Storage as SQLiteTripSessionStorage (TripSessionStorage)
-    participant DB as SQLite target/vehiclerental.db
-    participant Vehicle as Транспорт (Vehicle)
-    participant Geo as Сервіс геолокації (GeolocationService)
-    participant Trip as Сеанс поїздки (TripSession)
-    participant Invoice as Рахунок (Invoice)
-    participant Defect as Звіт про дефект (DefectReport)
-    participant HTML as TripSessionHtmlGenerator
-
-    %% Налаштування контейнера Google Guice
-    Demo->>Module: new RentalPersistenceModule()
-    Demo->>Guice: Guice.createInjector(module)
-    Guice->>Module: configure()
-    Module->>Guice: bind(TripSessionStorage).to(SQLiteTripSessionStorage)
-    Module->>Guice: install(FactoryModuleBuilder.build(RentalFactory))
-    Demo->>Guice: getInstance(RentalFactory.class)
-    Guice-->>Demo: RentalFactory
-    Demo->>Guice: getInstance(TripSessionStorage.class)
-    Guice->>Module: provideConnection()
-    Module->>DB: DriverManager.getConnection(jdbc:sqlite:target/vehiclerental.db)
-    Module-->>Guice: Connection (@Singleton)
-    Guice->>Storage: new SQLiteTripSessionStorage(connection)
-    Guice-->>Demo: TripSessionStorage (для генератора сторінки)
-
-    %% UC1: Орендар бронює транспорт на мапі (Renter.bookVehicle)
-    Renter->>Vehicle: isAvailable()
-    alt Транспорт недоступний
-        Vehicle-->>Renter: false
-        Note over Renter,Vehicle: Відмова: бронювання не створено, запропоновано інший транспорт
-    else Транспорт доступний
-        Vehicle-->>Renter: true
-        Renter->>Vehicle: book()
-        Renter->>Factory: create(rentalId, renter, vehicle)
-        Factory->>Guice: потрібна реалізація TripSessionStorage
-        Guice->>Storage: new SQLiteTripSessionStorage(connection) - те саме @Singleton-з'єднання
-        Factory->>Rental: new Rental(rentalId, renter, vehicle, storage) через @Inject-конструктор
-        Note over Factory,Rental: Constructor Injection: storage записано у final-поле
-        Rental->>Trip: new TripSession("TS-" + rentalId)
-        Rental-->>Renter: бронювання створено
+    %% Діаграма послідовності: шлях запитів читання і зміни даних від вебсторінки до бази даних (MVC)
+    actor User as Користувач
+    box view
+        participant Page as Вебсторінка (index.html, script.js)
+    end
+    box infrastructure
+        participant Server as JavalinVehicleRentalWebServer
+    end
+    box controller
+        participant Controller as VehicleRentalController
+    end
+    box model
+        participant Rental as Rental
+        participant Session as TripSession
+    end
+    box infrastructure
+        participant Storage as SQLiteTripSessionStorage
+    end
+    participant DB as SQLite (target/vehiclerental.db)
+    box view
+        participant View as VehicleRentalWebView
     end
 
-    %% UC2: Оператор підтверджує оренду й розблоковує транспорт
-    Operator->>Rental: confirm()
-    Rental->>Vehicle: confirm()
-    Operator->>Vehicle: unlock()
-    Operator->>Rental: start(geolocationService)
-    Note over Operator,Rental: У прототипі цей крок виконує RentalDemo від імені оператора
-    Rental->>Geo: locateVehicle(vehicleId)
-    Geo-->>Rental: координати старту
-    Rental->>Vehicle: startRide()
-    Rental->>Trip: start(startLocation)
-    Rental->>Geo: trackTrip(sessionId)
-    Note over Renter,Trip: Активна поїздка
-
-    %% UC4: Орендар завершує оренду та отримує рахунок (Renter.endRental)
-    Renter->>Rental: finish(geolocationService)
-    Rental->>Vehicle: startFinishing()
-    Rental->>Geo: locateVehicle(vehicleId)
-    alt Дані геолокації відсутні
-        Geo-->>Rental: "невідомо"
-        Note over Rental,Geo: Використано запасну локацію, рахунок за наявними даними
-    else Дані геолокації доступні
-        Geo-->>Rental: координати фінішу
-    end
-    Rental->>Trip: finish(endLocation)
-    Rental->>Storage: saveTripSession(tripSession)
-    Storage->>DB: INSERT INTO trip_sessions
-    Rental->>Rental: calculateTotal()
-    Rental->>Trip: getDurationMinutes()
-    Trip-->>Rental: тривалість поїздки
-    Rental->>Invoice: new Invoice(invoiceId, amount)
-    Rental->>Vehicle: markInvoiced()
-    Rental->>Vehicle: makeAvailableAfterInvoice()
-    Rental-->>Renter: рахунок (Invoice)
-
-    %% UC3: Технік реєструє несправність і виводить транспорт з обігу
-    Technician->>Technician: registerDefect(vehicle, description)
-    Technician->>Defect: new DefectReport(reportId, vehicle, description)
-    Technician->>Vehicle: markFaulty(description)
-    Vehicle-->>Technician: стан "Несправний"
-    Note over Renter,Vehicle: Оренда завершується контрольовано, транспорт не повертається в доступний пул
-    Renter->>Rental: finish(geolocationService)
-    Rental->>Trip: finish(endLocation)
-    Rental->>Storage: saveTripSession(tripSession)
-    Storage->>DB: INSERT INTO trip_sessions
-    Rental->>Rental: calculateTotal()
-    Rental->>Invoice: new Invoice(invoiceId, amount)
-    Rental-->>Renter: рахунок (Invoice)
-    Technician->>Technician: decommissionVehicle(vehicle)
-    Technician->>Vehicle: decommission()
-    Vehicle-->>Technician: стан "Виведений з обігу"
-
-    %% Формування вебсторінки з даних бази
-    Demo->>HTML: new TripSessionHtmlGenerator(storage)
-    Demo->>HTML: generate()
-    HTML->>Storage: readTripSessions()
+    %% Читання
+    User->>Page: відкриває http://localhost:8080/
+    Page->>Server: GET /api/VehicleRental
+    Server->>Controller: readSessions()
+    Controller->>Rental: readTripSessions()
+    Rental->>Storage: readTripSessions()
     Storage->>DB: SELECT ... FROM trip_sessions
     DB-->>Storage: рядки таблиці
-    Storage-->>HTML: List of TripSessionRecord
-    HTML-->>Demo: target/index.html
+    Storage-->>Rental: List of TripSessionRecord
+    Rental-->>Controller: List of TripSessionRecord
+    Controller->>View: sessions(records)
+    View-->>Controller: WebResponse(200, список)
+    Controller-->>Server: WebResponse
+    Server-->>Page: 200, JSON-масив сеансів
+    Page-->>User: таблиця сеансів
+
+    %% Додавання
+    User->>Page: заповнює форму, натискає «Зберегти»
+    Page->>Server: POST /api/VehicleRental (JSON)
+    Server->>Server: JSON у значення sessionId, startLocation, endLocation, durationMinutes
+    Server->>Controller: addSession(sessionId, startLocation, endLocation, durationMinutes)
+    Controller->>Session: new TripSession(sessionId, startLocation, endLocation, durationMinutes)
+    Controller->>Rental: addTripSession(session)
+    alt sessionId порожній або тривалість не більша за 0
+        Rental-->>Controller: OperationResult(INVALID_DATA, пояснення)
+    else sessionId уже є в базі даних
+        Rental->>Storage: readTripSessions()
+        Storage->>DB: SELECT ... FROM trip_sessions
+        Rental-->>Controller: OperationResult(INVALID_DATA, "Сеанс ... уже існує")
+    else правила виконано
+        Rental->>Storage: readTripSessions()
+        Storage->>DB: SELECT ... FROM trip_sessions
+        Rental->>Storage: saveTripSession(session)
+        Storage->>DB: INSERT INTO trip_sessions
+        Rental-->>Controller: OperationResult(SUCCESS, "Сеанс успішно додано.")
+    end
+    Controller->>View: added(result)
+    View-->>Controller: WebResponse(201 або 400, message)
+    Controller-->>Server: WebResponse
+    Server-->>Page: код стану, JSON {"message": ...}
+    Page-->>User: повідомлення про успіх або відмову
+    Page->>Server: GET /api/VehicleRental (заново читає список)
+
+    %% Виправлення
+    User->>Page: «Змінити», виправляє поля, «Зберегти»
+    Page->>Server: PUT /api/VehicleRental/{id} (JSON)
+    Server->>Controller: updateSession(id, sessionId, startLocation, endLocation, durationMinutes)
+    Controller->>Session: new TripSession(...)
+    Controller->>Rental: updateTripSession(id, session)
+    alt sessionId у тілі не збігається з {id}
+        Rental-->>Controller: OperationResult(CONFLICT, "Ідентифікатор сеансу змінювати заборонено.")
+    else сеансу {id} немає
+        Rental->>Storage: readTripSessions()
+        Rental-->>Controller: OperationResult(NOT_FOUND, "Сеанс не знайдено.")
+    else правила виконано
+        Rental->>Storage: updateTripSession(id, session)
+        Storage->>DB: UPDATE trip_sessions
+        Rental-->>Controller: OperationResult(SUCCESS)
+    end
+    Controller->>View: updated(result)
+    View-->>Controller: WebResponse(200, 400, 404 або 409)
+    Controller-->>Server: WebResponse
+    Server-->>Page: код стану, JSON {"message": ...}
+
+    %% Видалення
+    User->>Page: «Видалити»
+    Page->>Server: DELETE /api/VehicleRental/{id}
+    Server->>Controller: deleteSession(id)
+    Controller->>Rental: deleteTripSession(id)
+    Rental->>Storage: deleteTripSession(id)
+    Storage->>DB: DELETE FROM trip_sessions
+    Rental-->>Controller: OperationResult(SUCCESS або NOT_FOUND)
+    Controller->>View: deleted(result)
+    View-->>Controller: WebResponse(200 або 404)
+    Controller-->>Server: WebResponse
+    Server-->>Page: код стану, JSON {"message": ...}
+    Page->>Server: GET /api/VehicleRental (заново читає список)

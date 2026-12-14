@@ -13,8 +13,17 @@ public class TripSession {
         System.out.println("Створено сесію поїздки " + sessionId + " (фіксована тривалість: " + durationMinutes + " хв).");
     }
 
+    // Конструктор для даних із вебформи: правила (обов'язковість, тривалість > 0)
+    // перевіряє модель Rental і повертає OperationResult, тому тут винятків немає
+    public TripSession(String sessionId, String startLocation, String endLocation, int durationMinutes) {
+        this.sessionId = sessionId;
+        this.startLocation = normalizeLocation(startLocation);
+        this.endLocation = normalizeLocation(endLocation);
+        this.durationMinutes = durationMinutes;
+    }
+
     public void start(String startLocation) {
-        String safeStart = (startLocation == null || startLocation.trim().isEmpty()) ? "невідомо" : startLocation;
+        String safeStart = normalizeLocation(startLocation);
         this.startLocation = safeStart;
         System.out.println("Поїздку " + sessionId + " розпочато. Початкова локація: " + safeStart + ".");
     }
@@ -25,7 +34,7 @@ public class TripSession {
             System.out.println(message);
             throw new IllegalStateException(message);
         }
-        String safeEnd = (endLocation == null || endLocation.trim().isEmpty()) ? "невідомо" : endLocation;
+        String safeEnd = normalizeLocation(endLocation);
         this.endLocation = safeEnd;
         System.out.println("Поїздку " + sessionId + " завершено. Кінцева локація: " + safeEnd + ".");
     }
@@ -41,6 +50,21 @@ public class TripSession {
             System.out.println(message);
             throw new IllegalArgumentException(message);
         }
+    }
+
+    private void validateDuration(int value) {
+        if (value <= 0) {
+            throw new IllegalArgumentException("Тривалість сеансу має бути більшою за нуль.");
+        }
+    }
+
+    private String normalizeLocation(String value) {
+        return value == null || value.trim().isEmpty() ? "невідомо" : value;
+    }
+
+    // Тривалість без консольного повідомлення - для перевірки правил і збереження
+    public int durationValue() {
+        return durationMinutes;
     }
 
     public String getSessionId() {

@@ -1,0 +1,52 @@
+@startuml
+' Діаграма компонентів вебдодатку служби прокату транспорту за шаблоном MVC
+skinparam componentStyle rectangle
+
+actor "Користувач" as User
+node "Вебсервер Jetty\n(вбудований у Javalin, порт 8080)" as Jetty
+database "SQLite\ntarget/vehiclerental.db" as DB
+
+package "view" {
+  [Вебсторінка\nindex.html, script.js, style.css] as Page
+  [VehicleRentalWebView] as View
+  [WebResponse] as Response
+}
+
+package "controller" {
+  [VehicleRentalController] as Controller
+}
+
+package "model" {
+  [Rental] as Rental
+  [TripSession] as Session
+  [OperationResult] as Result
+  () "TripSessionStorage" as StorageIface
+}
+
+package "infrastructure" {
+  () "VehicleRentalWebServer" as WebServerIface
+  [JavalinVehicleRentalWebServer] as Javalin
+  [SQLiteTripSessionStorage] as SQLiteStorage
+  [RentalPersistenceModule\n(Google Guice)] as Module
+}
+
+[RentalDemo\n(головний клас)] as Main
+
+User --> Page : браузер
+Page --> Jetty : HTTP, JSON
+Jetty --> Javalin : маршрути /api/VehicleRental
+Javalin ..|> WebServerIface
+Main --> WebServerIface : start(controller, 8080)
+Main --> Controller : new(rental, view)
+Javalin --> Controller : передає запити
+Controller --> Rental : читання, додавання,\nвиправлення, видалення
+Controller --> View : результат моделі
+View --> Response : код стану й дані
+Rental *-- Session
+Rental --> Result
+Rental --> StorageIface : використовує
+SQLiteStorage ..|> StorageIface
+SQLiteStorage --> DB : SQL
+Module ..> WebServerIface : bind -> JavalinVehicleRentalWebServer
+Module ..> StorageIface : bind -> SQLiteTripSessionStorage
+@enduml

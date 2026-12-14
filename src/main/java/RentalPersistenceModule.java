@@ -16,6 +16,8 @@ public class RentalPersistenceModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(TripSessionStorage.class).to(SQLiteTripSessionStorage.class);
+        // Вебсервер один на всю програму, тому Singleton; Rental як об'єкт предметної області не прив'язується
+        bind(VehicleRentalWebServer.class).to(JavalinVehicleRentalWebServer.class).in(Singleton.class);
         install(new FactoryModuleBuilder().build(RentalFactory.class));
     }
 

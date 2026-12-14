@@ -1,217 +1,228 @@
 classDiagram
-    %% Діаграма класів: модель предметної області «Служба прокату електросамокатів»
+    %% Діаграма класів: служба прокату транспорту, вебінтерфейс за шаблоном MVC (задача 004)
 
-    class IVehicleStatus {
-        <<interface>>
-        +getStatus() String
-        +setStatus(status) void
+    namespace model {
+        class IVehicleStatus {
+            <<interface>>
+            +getStatus() String
+            +setStatus(status) void
+        }
+        class RentalParticipant {
+            <<abstract>>
+            #id String
+            #name String
+            #status String
+            +RentalParticipant(id, name)
+            +contactInfo() String
+        }
+        class Renter {
+            -paymentMethod String
+            +Renter(id, name, paymentMethod)
+            +bookVehicle(vehicle, rentalFactory) Rental
+            +bookVehicle(vehicle, timeSlot, rentalFactory) Rental «overload»
+            +endRental(rental, geolocationService) Invoice
+            +contactInfo() String «override»
+        }
+        class Operator {
+            -employeeId String
+            +Operator(id, name, employeeId)
+            +confirmRental(rental) void
+            +unlockVehicle(vehicle) void
+        }
+        class Technician {
+            -specialization String
+            +Technician(id, name, specialization)
+            +registerDefect(vehicle, description) DefectReport
+            +decommissionVehicle(vehicle) void
+        }
+        class Vehicle {
+            -vehicleId String
+            -type String
+            -status String
+            -location String
+            +Vehicle(vehicleId, type, location)
+            +isAvailable() boolean
+            +book() void
+            +unlock() void
+            +markFaulty(reason) void
+            +decommission() void
+        }
+        class Rental {
+            -rentalId String
+            -renter Renter
+            -vehicle Vehicle
+            -tripSession TripSession
+            -tripSessionStorage TripSessionStorage «final»
+            +Rental(rentalId, renter, vehicle, tripSessionStorage) «@Inject»
+            +readTripSessions() List~TripSessionRecord~
+            +addTripSession(session) OperationResult
+            +updateTripSession(sessionId, session) OperationResult
+            +deleteTripSession(sessionId) OperationResult
+            +start(geolocationService) void
+            +finish(geolocationService) Invoice
+            +calculateTotal() double «final»
+        }
+        class TripSession {
+            -sessionId String
+            -startLocation String
+            -endLocation String
+            -durationMinutes int
+            +TripSession(sessionId)
+            +TripSession(sessionId, startLocation, endLocation, durationMinutes)
+            +start(startLocation) void
+            +finish(endLocation) void
+            +getDurationMinutes() int
+        }
+        class TripSessionRecord {
+            <<record>>
+            +sessionId String
+            +startLocation String
+            +endLocation String
+            +durationMinutes int
+        }
+        class OperationResult {
+            <<record>>
+            +type Type
+            +message String
+            +success(message)$ OperationResult
+            +invalid(message)$ OperationResult
+            +notFound(message)$ OperationResult
+            +conflict(message)$ OperationResult
+        }
+        class TripSessionStorage {
+            <<interface>>
+            +saveTripSession(session) boolean
+            +readTripSessions() List~TripSessionRecord~
+            +updateTripSession(sessionId, session) boolean
+            +deleteTripSession(sessionId) boolean
+        }
+        class RentalFactory {
+            <<interface>>
+            +create(rentalId, renter, vehicle) Rental
+        }
+        class GeolocationService {
+            +locateVehicle(vehicleId) String
+            +trackTrip(sessionId) void
+        }
+        class Invoice {
+            -invoiceId String
+            -amount double
+            +Invoice(invoiceId, amount)
+            +getAmount() double
+        }
+        class DefectReport {
+            -reportId String
+            -vehicle Vehicle
+            -description String
+            +DefectReport(reportId, vehicle, description)
+            +getSeverity() String
+        }
     }
 
-    class RentalParticipant {
-        <<abstract>>
-        #id String
-        #name String
-        #status String
-        +RentalParticipant(id, name)
-        +contactInfo() String
+    namespace controller {
+        class VehicleRentalController {
+            -rental Rental
+            -view VehicleRentalWebView
+            +VehicleRentalController(rental, view)
+            +readSessions() WebResponse
+            +addSession(sessionId, startLocation, endLocation, durationMinutes) WebResponse
+            +updateSession(pathId, sessionId, startLocation, endLocation, durationMinutes) WebResponse
+            +deleteSession(sessionId) WebResponse
+            +invalidRequest() WebResponse
+        }
     }
 
-    class Renter {
-        -paymentMethod String
-        +Renter(id, name, paymentMethod)
-        +bookVehicle(vehicle, rentalFactory) Rental
-        +bookVehicle(vehicle, timeSlot, rentalFactory) Rental «overload»
-        +endRental(rental, geolocationService) Invoice
-        +contactInfo() String «override»
-        +getStatus() String «override»
-        +setStatus(status) void «override»
+    namespace view {
+        class VehicleRentalWebView {
+            +sessions(records) WebResponse
+            +added(result) WebResponse
+            +updated(result) WebResponse
+            +deleted(result) WebResponse
+            +invalidRequest() WebResponse
+            -operation(result, successStatus) WebResponse
+        }
+        class WebResponse {
+            <<record>>
+            +statusCode int
+            +body Object
+        }
     }
 
-    class Operator {
-        -employeeId String
-        +Operator(id, name, employeeId)
-        +confirmRental(rental) void
-        +unlockVehicle(vehicle) void
-        +getStatus() String «override»
-        +setStatus(status) void «override»
-    }
-
-    class Technician {
-        -specialization String
-        +Technician(id, name, specialization)
-        +registerDefect(vehicle, description) DefectReport
-        +decommissionVehicle(vehicle) void
-        +getStatus() String «override»
-        +setStatus(status) void «override»
-    }
-
-    class Vehicle {
-        -vehicleId String
-        -type String
-        -status String
-        -location String
-        +Vehicle(vehicleId, type, location)
-        +isAvailable() boolean
-        +unlock() void
-        +getLocation() String
-        +book() void
-        +confirm() void
-        +rejectBooking() void
-        +startRide() void
-        +startFinishing() void
-        +markInvoiced() void
-        +makeAvailableAfterInvoice() void
-        +markFaulty(reason) void
-        +decommission() void
-        +getStatus() String
-        +setStatus(status) void
-    }
-
-    class Rental {
-        -rentalId String
-        -renter Renter
-        -vehicle Vehicle
-        -tripSession TripSession
-        -state String
-        -tripSessionStorage TripSessionStorage «final»
-        +RATE_PER_MINUTE double$
-        +Rental(rentalId, renter, vehicle, tripSessionStorage) «@Inject»
-        +confirm() void
-        +start(geolocationService) void
-        +finish(geolocationService) Invoice
-        +calculateTotal() double «final»
-        +reject() void
-    }
-
-    class TripSession {
-        -sessionId String
-        -startLocation String
-        -endLocation String
-        -durationMinutes int
-        +DEFAULT_DURATION_MINUTES int$
-        +TripSession(sessionId)
-        +start(startLocation) void
-        +finish(endLocation) void
-        +getDurationMinutes() int
-    }
-
-    class GeolocationService {
-        +GeolocationService()
-        +locateVehicle(vehicleId) String
-        +trackTrip(sessionId) void
-    }
-
-    class Invoice {
-        -invoiceId String
-        -amount double
-        -issuedAt String
-        +Invoice(invoiceId, amount)
-        +getAmount() double
-    }
-
-    class DefectReport {
-        -reportId String
-        -description String
-        -createdAt String
-        -severity String
-        -vehicle Vehicle
-        +DefectReport(reportId, vehicle, description)
-        +getSeverity() String
+    namespace infrastructure {
+        class VehicleRentalWebServer {
+            <<interface>>
+            +start(controller, port) void
+            +stop() void
+        }
+        class JavalinVehicleRentalWebServer {
+            -objectMapper ObjectMapper
+            -app Javalin
+            +start(controller, port) void
+            +stop() void
+        }
+        class SQLiteTripSessionStorage {
+            -connection Connection
+            +SQLiteTripSessionStorage(connection)
+            +saveTripSession(session) boolean
+            +readTripSessions() List~TripSessionRecord~
+            +updateTripSession(sessionId, session) boolean
+            +deleteTripSession(sessionId) boolean
+        }
+        class RentalPersistenceModule {
+            #configure() void
+            ~provideConnection() Connection «@Provides @Singleton»
+        }
     }
 
     class RentalDemo {
-        +main(args) void$
+        +main(args)$ void
     }
+    class AbstractModule
 
-    class TripSessionStorage {
-        <<interface>>
-        +saveTripSession(session) void
-        +readTripSessions() List
-    }
-
-    class SQLiteTripSessionStorage {
-        -connection Connection
-        +SQLiteTripSessionStorage(connection)
-        +saveTripSession(session) void
-        +readTripSessions() List
-    }
-
-    class RentalFactory {
-        <<interface>>
-        +create(rentalId, renter, vehicle) Rental
-    }
-
-    class TripSessionRecord {
-        <<record>>
-        +sessionId String
-        +startLocation String
-        +endLocation String
-        +durationMinutes int
-    }
-    class RentalPersistenceModule {
-        #configure() void
-        ~provideConnection() Connection «@Provides @Singleton»
-    }
-
-    class TripSessionHtmlGenerator {
-        -storage TripSessionStorage
-        +generate() void
-    }
-
-    %% Наслідування (генералізація)
+    %% Модель предметної області (успадковано з задач 001-003)
     RentalParticipant <|-- Renter
     RentalParticipant <|-- Operator
     RentalParticipant <|-- Technician
-
-    %% Реалізація (імплементація) інтерфейсу
     IVehicleStatus <|.. Renter
     IVehicleStatus <|.. Operator
     IVehicleStatus <|.. Technician
-    TripSessionStorage <|.. SQLiteTripSessionStorage
-
-    %% Google Guice
-    class AbstractModule
-    AbstractModule <|-- RentalPersistenceModule
-    RentalPersistenceModule ..> TripSessionStorage : прив'язує інтерфейс
-    RentalPersistenceModule ..> SQLiteTripSessionStorage : до реалізації
-    RentalPersistenceModule ..> Connection : надає з'єднання SQLite
-    RentalPersistenceModule ..> RentalFactory : FactoryModuleBuilder
-    RentalDemo ..> Injector : створює Guice Injector
-    RentalDemo ..> RentalFactory : injector.getInstance(...)
-    RentalFactory ..> Rental : створює AssistedInject об'єкт
-    Rental --> TripSessionStorage : final-поле через конструктор
-
-    %% Залежність: Rental отримує сервіс геолокації як параметр методів start/finish
-    Rental ..> GeolocationService : використовує
-
-    %% Композиція: TripSession створюється і живе лише разом із Rental
     Rental *-- TripSession
-
-    %% Асоціації: Rental зберігає посилання на орендаря і транспорт
     Rental --> Renter : орендар
     Rental --> Vehicle : транспорт
-
-    %% Залежності через параметри та результати методів
+    Rental ..> GeolocationService : використовує
     Rental ..> Invoice : формує
+    Rental --> TripSessionStorage : final-поле через конструктор
+    Rental ..> OperationResult : повертає
+    Rental ..> TripSessionRecord : повертає список
+    Renter ..> RentalFactory : створює оренду
     Renter ..> Vehicle : бронює
-    Renter ..> GeolocationService : передає для завершення
-    Renter ..> Rental : створює / завершує
-    Renter ..> Invoice : отримує
-    Renter ..> RentalFactory : створює оренду через фабрику
-    TripSessionStorage ..> TripSessionRecord : повертає записи
-    SQLiteTripSessionStorage ..> TripSessionRecord : створює
-    TripSessionHtmlGenerator --> TripSessionStorage : читає дані
-    RentalDemo ..> TripSessionHtmlGenerator : формує сторінку
     Operator ..> Rental : підтверджує
     Operator ..> Vehicle : розблоковує
-    Technician ..> Vehicle : обслуговує
     Technician ..> DefectReport : створює
+    Technician ..> Vehicle : обслуговує
     DefectReport --> Vehicle : стосується
-    RentalDemo ..> Renter : координує
-    RentalDemo ..> Operator : координує
-    RentalDemo ..> Technician : координує
-    RentalDemo ..> Vehicle : координує
-    RentalDemo ..> Rental : координує
-    RentalDemo ..> GeolocationService : створює/передає
-    RentalDemo ..> Invoice : виводить підсумок
-    RentalDemo ..> DefectReport : виводить звіт
+    RentalFactory ..> Rental : створює
+
+    %% MVC: контролер звертається до моделі й вигляду
+    VehicleRentalController --> Rental : модель
+    VehicleRentalController --> VehicleRentalWebView : вигляд
+    VehicleRentalController ..> TripSession : створює зі значень запиту
+    VehicleRentalWebView ..> OperationResult : перетворює
+    VehicleRentalWebView ..> WebResponse : створює
+    VehicleRentalWebView ..> TripSessionRecord : передає список
+
+    %% Інфраструктура
+    VehicleRentalWebServer <|.. JavalinVehicleRentalWebServer
+    TripSessionStorage <|.. SQLiteTripSessionStorage
+    JavalinVehicleRentalWebServer ..> VehicleRentalController : передає запити
+    JavalinVehicleRentalWebServer ..> WebResponse : перетворює на JSON
+    AbstractModule <|-- RentalPersistenceModule
+    RentalPersistenceModule ..> VehicleRentalWebServer : bind до Javalin-реалізації
+    RentalPersistenceModule ..> TripSessionStorage : bind до SQLite-реалізації
+    RentalPersistenceModule ..> RentalFactory : FactoryModuleBuilder
+
+    %% Головний клас
+    RentalDemo ..> RentalFactory : injector.getInstance(...)
+    RentalDemo ..> VehicleRentalWebServer : injector.getInstance(...), start(controller, 8080)
+    RentalDemo ..> VehicleRentalController : new(rental, view)
+    RentalDemo ..> VehicleRentalWebView : new
