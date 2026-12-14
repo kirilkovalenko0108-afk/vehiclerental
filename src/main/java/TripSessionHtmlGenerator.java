@@ -11,7 +11,13 @@ public class TripSessionHtmlGenerator {
     }
 
     public void generate() {
-        List<TripSessionRecord> records = storage.readTripSessions();
+        List<TripSessionRecord> records;
+        try {
+            records = storage.readTripSessions();
+        } catch (RuntimeException exception) {
+            System.out.println("Попередження: не вдалося прочитати сеанси з SQLite. Сторінку сформовано з порожнім станом.");
+            records = List.of();
+        }
         StringBuilder html = new StringBuilder();
         html.append("<!doctype html><html lang=\"uk\"><head><meta charset=\"UTF-8\">")
                 .append("<title>Сеанси прокату</title></head><body>")
@@ -36,7 +42,7 @@ public class TripSessionHtmlGenerator {
             Files.createDirectories(Path.of("target"));
             Files.writeString(Path.of("target/index.html"), html, StandardCharsets.UTF_8);
         } catch (Exception exception) {
-            throw new IllegalStateException("Не вдалося сформувати target/index.html.", exception);
+            System.out.println("Попередження: не вдалося сформувати файл target/index.html.");
         }
     }
 

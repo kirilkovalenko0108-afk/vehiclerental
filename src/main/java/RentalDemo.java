@@ -117,7 +117,11 @@ public class RentalDemo {
 
         System.out.println();
         System.out.println("=== Демонстрацію завершено ===");
-        htmlGenerator.generate();
-        System.out.println("Збережені сеанси доступні у файлі: target/index.html");
+        try {
+            htmlGenerator.generate();
+            System.out.println("Збережені сеанси доступні у файлі: target/index.html");
+        } catch (RuntimeException exception) {
+            System.out.println("Попередження: не вдалося сформувати сторінку сеансів. Наявні сценарії завершено.");
+        }
     }
 }

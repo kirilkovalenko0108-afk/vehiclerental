@@ -188,4 +188,11 @@
 
 ## Phase 7: Convergence
 
-- [ ] T040 Додати контрольовану обробку помилок читання/запису SQLite з українським консольним повідомленням і продовженням завершення сценарію, де це можливо, у `src/main/java/Rental.java`, `src/main/java/RentalDemo.java` та `src/main/java/TripSessionHtmlGenerator.java` відповідно до Edge Cases специфікації (partial)
+- [X] T040 Додати контрольовану обробку помилок читання/запису SQLite з українським консольним повідомленням і продовженням завершення сценарію, де це можливо, у `src/main/java/Rental.java`, `src/main/java/RentalDemo.java` та `src/main/java/TripSessionHtmlGenerator.java` відповідно до Edge Cases специфікації (partial)
+
+---
+
+## Phase 8: Convergence
+
+- [ ] T041 Забезпечити контрольований fallback для помилки підключення або отримання TripSessionStorage у ініціалізації Guice та створенні Rental, щоб сценарії продовжувалися і виводили зрозуміле українське повідомлення (Edge Cases: помилка читання/запису; FR-004; FR-010) (partial)
+- [ ] T042 Винести порожній стан вебтаблиці поза tbody або прибрати даний `<tr>` для порожньої БД, щоб порожня таблиця не містила помилкового рядка даних і кількість рядків HTML залишалася узгодженою з записами БД (US2/AC2; T028; SC-004) (partial)

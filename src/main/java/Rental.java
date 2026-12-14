@@ -83,7 +83,11 @@ public class Rental {
         }
 
         tripSession.finish(endLocation);
-        tripSessionStorage.saveTripSession(tripSession);
+        try {
+            tripSessionStorage.saveTripSession(tripSession);
+        } catch (RuntimeException exception) {
+            System.out.println("Попередження: не вдалося записати сеанс у SQLite. Завершення оренди продовжується.");
+        }
         double amount = calculateTotal();
         Invoice invoice = new Invoice("INV-" + rentalId, amount);
         if (faulty) {
